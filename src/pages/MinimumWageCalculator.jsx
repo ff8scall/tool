@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle, XCircle, DollarSign, Clock, Info } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import ShareButtons from '../components/ShareButtons';
 import { useLanguage } from '../context/LanguageContext';
+
+const MIN_WAGE = {
+    '2024': 9860,
+    '2025': 10030,
+    '2026': 10320,
+    '2027': 10700
+};
 
 const MinimumWageCalculator = () => {
     const { lang, t } = useLanguage();
@@ -13,12 +20,11 @@ const MinimumWageCalculator = () => {
     const [workHours, setWorkHours] = useState(209);
     const [result, setResult] = useState(null);
 
-    const MIN_WAGE = {
-        '2024': 9860,
-        '2025': 10030,
-        '2026': 10320,
-        '2027': 10700
-    };
+    // The page is prerendered, so the current year is only known in the browser.
+    useEffect(() => {
+        const current = String(new Date().getFullYear());
+        if (MIN_WAGE[current]) setYear(current);
+    }, []);
 
     const calculate = () => {
         if (!hourlyRate) return;

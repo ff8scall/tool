@@ -38,13 +38,13 @@ const WorkHoursCalculator = () => {
     const monthlyWage = dailyWage * workDays;
 
     const faqs = isEn ? [
-        { q: "What is the 2026 minimum wage in Korea?", a: "The 2026 minimum hourly wage is 10,320 KRW (10,700 KRW from January 2027). Use this as your baseline for hourly wage input." },
+        { q: "What is the minimum wage in Korea in 2026 and 2027?", a: "The minimum hourly wage is 10,320 KRW in 2026 and 10,700 KRW from January 1, 2027. Use this as your baseline for hourly wage input." },
         { q: "How is overtime calculated?", a: "Standard overtime generally pays 150% of the normal hourly wage. Night shifts (22:00-06:00) also pay 150%. This tool provides a simple base calculation." },
         { q: "Does this include taxes?", a: "No, this tool calculates the gross pay (before tax and insurance). For net pay, use the Salary Calculator." }
     ] : [
         { q: '주휴수당이 뭔가요?', a: '주 15시간 이상 근무 시 1주일에 1일분의 유급휴일 수당을 받을 권리입니다.' },
         { q: '야간 근무 시 시급은 어떻게 계산하나요?', a: '야간(22:00~06:00) 근무 시 통상임금의 50%를 가산하여 지급해야 합니다.' },
-        { q: '2026년 최저임금 월 환산은 얼마인가요?', a: '2026년 최저시급 10,320원 × 월 209시간(주휴 포함) = 2,156,880원입니다.' }
+        { q: '2026년과 2027년 최저임금 월 환산은 얼마인가요?', a: '월 209시간(주휴 포함) 기준으로 2026년은 10,320원 × 209시간 = 2,156,880원, 2027년은 10,700원 × 209시간 = 2,236,300원입니다.' }
     ];
 
     return (
@@ -125,7 +125,7 @@ const WorkHoursCalculator = () => {
                                         const val = e.target.value.replace(/[^0-9]/g, '');
                                         setHourlyWage(val ? parseInt(val).toLocaleString() : '');
                                     }}
-                                    placeholder={isEn ? "e.g. 10,320" : "예: 10,320"}
+                                    placeholder={isEn ? "e.g. 12,000" : "예: 12,000"}
                                     className="w-full bg-gray-50 dark:bg-gray-900 border-2 border-gray-100 dark:border-gray-700 rounded-xl p-4 font-black text-xl text-blue-700 dark:text-blue-400 focus:border-blue-500 outline-none transition-all pr-12"
                                 />
                                 <span className="absolute right-5 top-1/2 -translate-y-1/2 font-black text-gray-400">{isEn ? 'KRW' : '원'}</span>
@@ -214,7 +214,7 @@ const WorkHoursCalculator = () => {
                             {isEn ? 'Calculation Rules in Korea' : '대한민국 근로기준법 주요 사항'}
                         </h4>
                         <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-xs font-medium text-gray-500 dark:text-gray-400 list-disc list-inside">
-                            <li>{isEn ? '2026 Min. Wage: 10,320 KRW' : '2026년 최저시급: 10,320원'}</li>
+                            <li>{isEn ? 'Min. Wage: 10,320 KRW (2026), 10,700 KRW (2027)' : '최저시급: 2026년 10,320원, 2027년 10,700원'}</li>
                             <li>{isEn ? 'Night shift (22-06): +50% pay' : '야간 근로(22~06시): 50% 가산'}</li>
                             <li>{isEn ? 'Standard week: 40h (Total 209h)' : '주 40시간(월 209시간) 기준'}</li>
                             <li>{isEn ? 'Break: 30m per 4h / 1h per 8h' : '4시간당 30분 유급휴게 의무'}</li>
@@ -231,7 +231,7 @@ const WorkHoursCalculator = () => {
                 steps={isEn ? [
                     "Input your shift start and end times (24h format).",
                     "Subtract your break time (e.g. 60m for lunch).",
-                    "Enter your hourly rate (Min. 10,320 KRW for 2026).",
+                    "Enter your hourly rate (Min. 10,320 KRW for 2026, 10,700 KRW for 2027).",
                     "Adjust the number of work days per month to see your estimate."
                 ] : [
                     "출근 시간과 퇴근 시간을 24시간 형식으로 입력합니다.",
