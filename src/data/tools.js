@@ -180,8 +180,8 @@ export const tools = [
     },
     {
         id: 'salary',
-        title: '연봉 실수령액 계산기 | 2026년 4대보험 요율 반영',
-        description: '2026년 4대보험 요율(국민연금 4.75%, 건강보험 3.595%, 고용보험 0.9%)과 식대 등 비과세 금액을 반영해 세전 연봉에서 매달 통장에 들어오는 금액을 추정합니다. 이직이나 연봉 협상 전에 공제 항목별 금액을 미리 확인해 보세요.',
+        title: '연봉 실수령액 계산기 | 2027년·2026년 4대보험 반영',
+        description: '2027년 국민연금 5.0%, 건강보험 3.595%와 국세청 간이세액표를 반영해 세전 연봉에서 매달 통장에 들어오는 금액을 계산합니다. 2026년과 비교하고, 부양가족과 8세~20세 자녀 수에 따른 소득세와 항목별 공제액도 확인해 보세요.',
         path: '/salary-calculator',
         category: 'finance',
         icon: DollarSign,
@@ -1143,7 +1143,7 @@ export const tools = [
     {
         id: 'zodiac-fortune',
         title: '띠별 운세',
-        description: '오늘 나의 띠에 따른 금전운, 연애운, 건강운을 확인하세요. 12지신 전통 운세를 통해 하루를 더 활기차게 계획할 수 있습니다.',
+        description: '2027년 정미년 양의 해, 쥐띠부터 돼지띠까지 12띠 신년운세를 무료로 확인하세요. 띠마다 종합운과 애정운, 재물운, 건강운, 직장운을 풀었고, 올해 삼재인 띠와 1월·2월생의 띠를 정하는 기준도 함께 정리했습니다.',
         path: '/zodiac-fortune',
         category: 'fun',
         icon: Star,
@@ -1491,6 +1491,36 @@ export const tools = [
     },
 
     // Trivia
+    {
+        id: 'nonsense-quiz',
+        title: '넌센스 퀴즈',
+        description: '넌센스 퀴즈 212문제를 정답과 풀이까지 모았습니다. 동물, 음식, 학교, 직업 등 주제별 아재개그를 초성 힌트로 풀고, 큰 화면으로 띄우거나 단체 대화방에 복사해 보세요.',
+        path: '/nonsense-quiz',
+        category: 'trivia',
+        icon: Smile,
+        color: 'bg-orange-500',
+        keywords: ['넌센스퀴즈', '난센스퀴즈', '아재개그', '수수께끼', '레크레이션']
+    },
+    {
+        id: 'idiom-quiz',
+        title: '사자성어 퀴즈',
+        description: '뜻을 보고 맞히는 사자성어 퀴즈 112문제입니다. 자주 쓰는 사자성어와 어려운 사자성어를 골라 풀고, 정답과 한자를 바로 확인하세요.',
+        path: '/idiom-quiz',
+        category: 'trivia',
+        icon: Scroll,
+        color: 'bg-emerald-600',
+        keywords: ['사자성어퀴즈', '고사성어', '한자', '상식']
+    },
+    {
+        id: 'proverb-quiz',
+        title: '속담 퀴즈',
+        description: '속담의 앞부분을 보고 이어질 말을 맞히는 속담 퀴즈 98문제입니다. 정답과 뜻을 바로 확인하고, 가족이나 수업에서 큰 화면으로 함께 풀어 보세요.',
+        path: '/proverb-quiz',
+        category: 'trivia',
+        icon: MessageSquare,
+        color: 'bg-sky-600',
+        keywords: ['속담퀴즈', '속담 뜻', '우리말', '상식']
+    },
     {
         id: 'initial-sound-quiz',
         title: '초성 퀴즈',

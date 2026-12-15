@@ -1,10 +1,10 @@
 {
   "/": {
-    "hash": "9efcc971d630",
+    "hash": "bbeb566308cf",
     "date": "2026-12-15"
   },
   "/en": {
-    "hash": "9f6a3132604b",
+    "hash": "ea69fafa7810",
     "date": "2026-12-15"
   },
   "/category/unit": {
@@ -148,11 +148,11 @@
     "date": "2026-12-15"
   },
   "/salary-calculator": {
-    "hash": "361ca68a0c67",
+    "hash": "b51de5c1a0c1",
     "date": "2026-12-15"
   },
   "/en/salary-calculator": {
-    "hash": "320030052b80",
+    "hash": "c01813438867",
     "date": "2026-12-15"
   },
   "/severance-calculator": {
@@ -808,7 +808,7 @@
     "date": "2026-12-15"
   },
   "/zodiac-fortune": {
-    "hash": "1f4a51724c07",
+    "hash": "632393177dd3",
     "date": "2026-12-15"
   },
   "/horoscope": {
@@ -977,6 +977,18 @@
   },
   "/resilience-test": {
     "hash": "98fcd7c4f0d3",
+    "date": "2026-12-15"
+  },
+  "/nonsense-quiz": {
+    "hash": "f560155a40cb",
+    "date": "2026-12-15"
+  },
+  "/idiom-quiz": {
+    "hash": "d81676081250",
+    "date": "2026-12-15"
+  },
+  "/proverb-quiz": {
+    "hash": "1f6b10407c06",
     "date": "2026-12-15"
   },
   "/initial-sound-quiz": {

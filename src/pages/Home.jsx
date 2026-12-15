@@ -62,7 +62,7 @@ const Home = () => {
             // Updated popular list to focus on translated ones if in English
             const popularIds = isEn 
                 ? ['json-formatter', 'qr-gen', 'length', 'currency', 'word-count', 'password-gen', 'timer']
-                : [...POPULAR_IDS, 'debate-test', 'association-quiz', 'ideal-type', 'balance-game', 'reaction-test', 'ability-test'];
+                : [...POPULAR_IDS, 'nonsense-quiz', 'debate-test', 'association-quiz', 'ideal-type', 'balance-game', 'reaction-test', 'ability-test'];
             result = result.filter(t => popularIds.includes(t.id) || favorites.includes(t.id));
         } else if (activeTab !== 'all') {
             result = result.filter(t => t.category === activeTab);

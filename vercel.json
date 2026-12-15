@@ -519,6 +519,21 @@
       "permanent": false
     },
     {
+      "source": "/en/nonsense-quiz",
+      "destination": "/nonsense-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/idiom-quiz",
+      "destination": "/idiom-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/proverb-quiz",
+      "destination": "/proverb-quiz",
+      "permanent": false
+    },
+    {
       "source": "/en/initial-sound-quiz",
       "destination": "/initial-sound-quiz",
       "permanent": false

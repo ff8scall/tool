@@ -4,14 +4,9 @@ import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import ShareButtons from '../components/ShareButtons';
 import { useLanguage } from '../context/LanguageContext';
+import { monthlyPay } from '../utils/koreanPayroll';
 
-// Employee share per year. pensionCap = monthly income ceiling x rate, using the
-// ceiling that applies from July of that year.
-const INSURANCE = {
-    '2026': { pension: 0.0475, pensionCap: 6590000 * 0.0475, health: 0.03595, longTerm: 0.1314, employment: 0.009 },
-    '2025': { pension: 0.045, pensionCap: 6370000 * 0.045, health: 0.03545, longTerm: 0.1295, employment: 0.009 },
-    '2024': { pension: 0.045, pensionCap: 6170000 * 0.045, health: 0.03545, longTerm: 0.1295, employment: 0.009 }
-};
+const YEARS = ['2027', '2026', '2025', '2024'];
 
 const SalaryCalculator = () => {
     const { lang, t } = useLanguage();
@@ -20,11 +15,24 @@ const SalaryCalculator = () => {
     const [annualSalary, setAnnualSalary] = useState('');
     const [nonTaxable, setNonTaxable] = useState('200,000');
     const [dependents, setDependents] = useState(1);
+    const [children, setChildren] = useState(0);
     const [result, setResult] = useState(null);
+
+    // The page is prerendered, so the current year is only known in the browser.
+    useEffect(() => {
+        const current = String(new Date().getFullYear());
+        if (YEARS.includes(current)) setYear(current);
+    }, []);
 
     useEffect(() => {
         calculateTakeHome();
-    }, [annualSalary, nonTaxable, dependents, year]);
+    }, [annualSalary, nonTaxable, dependents, children, year]);
+
+    // Children are part of the family count, which also includes the employee.
+    const changeDependents = (value) => {
+        setDependents(value);
+        setChildren((count) => Math.min(count, value - 1));
+    };
 
     const handleNumberInput = (setter) => (e) => {
         const value = e.target.value;
@@ -54,45 +62,27 @@ const SalaryCalculator = () => {
 
         const monthlySalary = salary / 12;
         const monthlyNonTaxable = cleanNumber(nonTaxable);
-        const monthlyTaxable = Math.max(0, monthlySalary - monthlyNonTaxable);
-
-        const rates = INSURANCE[year];
-        const nationalPension = Math.min(monthlyTaxable * rates.pension, rates.pensionCap);
-        const healthInsurance = monthlyTaxable * rates.health;
-        const longTermCare = healthInsurance * rates.longTerm;
-        const employmentInsurance = monthlyTaxable * rates.employment;
-
-        const totalInsurance = nationalPension + healthInsurance + longTermCare + employmentInsurance;
-
-        let incomeTax = 0;
-        const depCount = dependents || 1;
-        const standardIncome = monthlyTaxable - totalInsurance - ((depCount - 1) * 150000);
-
-        if (standardIncome > 1060000) {
-            if (standardIncome <= 2060000) incomeTax = (standardIncome - 1060000) * 0.06;
-            else if (standardIncome <= 4060000) incomeTax = 60000 + (standardIncome - 2060000) * 0.15;
-            else if (standardIncome <= 8060000) incomeTax = 360000 + (standardIncome - 4060000) * 0.24;
-            else incomeTax = 1320000 + (standardIncome - 8060000) * 0.35;
-        }
-        incomeTax = Math.max(0, incomeTax);
-
-        const localIncomeTax = incomeTax * 0.1;
-        const totalDeduction = totalInsurance + incomeTax + localIncomeTax;
-        const takeHome = monthlySalary - totalDeduction;
+        const pay = monthlyPay({
+            gross: monthlySalary,
+            nonTaxable: monthlyNonTaxable,
+            family: dependents,
+            children,
+            year
+        });
 
         setResult({
             monthlySalary,
             monthlyNonTaxable,
-            nationalPension,
-            healthInsurance,
-            longTermCare,
-            employmentInsurance,
-            totalInsurance,
-            incomeTax,
-            localIncomeTax,
-            totalDeduction,
-            takeHome,
-            annualTakeHome: takeHome * 12
+            nationalPension: pay.insurance.pension,
+            healthInsurance: pay.insurance.health,
+            longTermCare: pay.insurance.longTerm,
+            employmentInsurance: pay.insurance.employment,
+            totalInsurance: pay.insurance.total,
+            incomeTax: pay.incomeTax,
+            localIncomeTax: pay.localIncomeTax,
+            totalDeduction: pay.totalDeduction,
+            takeHome: pay.takeHome,
+            annualTakeHome: pay.takeHome * 12
         });
     };
 
@@ -154,11 +144,14 @@ const SalaryCalculator = () => {
     };
 
     const toolFaqs = isEn ? [
-        { q: "What changed in take-home pay in 2026?", a: "The employee share of national pension rose from 4.5% to 4.75% and health insurance from 3.545% to 3.595%, so net pay for the same gross salary is slightly lower than in 2025." },
+        { q: "What changes in take-home pay in 2027?", a: "The employee share of national pension rises from 4.75% to 5.0% and long-term care from 13.14% to 13.90% of the health insurance premium. Health insurance stays at 3.595%. On 3 million KRW of taxable monthly pay, deductions go up by about 8,300 KRW a month." },
+        { q: "Is the income tax exact?", a: "It follows the official simplified withholding table at the 100% rate, so it should match the income tax on a regular payslip. Bonuses, an 80% or 120% rate chosen at your company, and the year-end settlement will change it." },
         { q: "What is included in non-taxable amount?", a: "The most common item is meal allowance (up to 200,000 KRW/month). Others include vehicle subsidies, childcare allowances, etc. Higher non-taxable amounts reduce your taxes and insurance premiums." },
         { q: "How are dependents defined?", a: "Includes yourself, and spouses, parents, or children with annual income below 1 million KRW. Each dependent grants a deduction that increases your take-home pay." }
     ] : [
-        { "q": "2026년에 실수령액이 줄어든 이유는 무엇인가요?", "a": "국민연금 근로자 부담률이 4.5%에서 4.75%로, 건강보험이 3.545%에서 3.595%로 올랐기 때문입니다. 장기요양보험료는 건강보험료의 13.14%, 고용보험은 0.9%입니다." },
+        { "q": "2027년에는 실수령액이 얼마나 줄어드나요?", "a": "국민연금 근로자 부담률이 4.75%에서 5.0%로, 장기요양보험료가 건강보험료의 13.14%에서 13.90%로 오릅니다. 건강보험은 3.595%로 그대로입니다. 비과세를 뺀 월급이 300만원이면 공제액이 월 8,300원 정도 늘어납니다." },
+        { "q": "고용보험료도 오르나요?", "a": "정부가 근로자 부담을 0.9%에서 1.0%로 올리는 안을 2026년 9월에 내놓았습니다. 시행이 확정된 것을 확인하지 못해 이 계산기는 0.9%로 계산합니다. 1.0%가 되면 월급 300만원 기준으로 월 3,000원이 더 빠집니다." },
+        { "q": "소득세는 월급명세서와 같나요?", "a": "국세청 근로소득 간이세액표(2026년 2월 27일 개정)의 100% 기준 금액과 같게 계산합니다. 회사에서 80%나 120%를 선택했거나 상여금이 있는 달에는 달라지고, 최종 세금은 연말정산에서 정해집니다." },
         { "q": "비과세액에는 어떤 것들이 포함되나요?", "a": "식대(월 최대 20만원), 자가운전보조금(월 20만원), 자녀보육수당(월 20만원) 등이 포함될 수 있습니다." },
         { "q": "부양가족 기준은 어떻게 되나요?", "a": "본인 및 연간 소득금액이 100만원 이하인 배우자, 부모, 자녀 등이 포함될 수 있습니다." }
     ];
@@ -168,7 +161,7 @@ const SalaryCalculator = () => {
             <SEO
                 title={t('tools.salary.title')}
                 description={t('tools.salary.description')}
-                keywords={isEn ? "salary calculator korea, net pay calculator, korea income tax, 4 major insurances korea, paycheck analysis" : "연봉실수령액계산기, 2026연봉계산기, 월급계산기, 4대보험계산, 소득세계산, 비과세식대"}
+                keywords={isEn ? "salary calculator korea, net pay calculator, korea income tax, 4 major insurances korea, paycheck analysis" : "연봉실수령액계산기, 2027연봉계산기, 2026연봉계산기, 월급계산기, 4대보험계산, 소득세계산, 비과세식대"}
                 category="finance"
                 faqs={toolFaqs}
             />
@@ -181,7 +174,7 @@ const SalaryCalculator = () => {
                     {isEn ? 'Salary Net Pay Calculator' : '연봉 실수령액 계산기'}
                 </h1>
                 <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-medium">
-                    {isEn ? 'Estimate your monthly take-home pay in Korea with 2026 social insurance rates.' : '2026년 4대보험 요율을 반영해 세금과 보험료를 뺀 월 실수령액을 추정합니다.'}
+                    {isEn ? 'Estimate your monthly take-home pay in Korea with 2026 and 2027 rates.' : '2026년과 2027년 4대보험 요율, 국세청 간이세액표로 월 실수령액을 계산합니다.'}
                 </p>
             </header>
 
@@ -202,9 +195,9 @@ const SalaryCalculator = () => {
                                     onChange={(e) => setYear(e.target.value)}
                                     className="w-full bg-gray-50 dark:bg-gray-900 border-2 border-gray-100 dark:border-gray-700 rounded-2xl p-4 font-bold text-gray-700 dark:text-white focus:border-emerald-500 outline-none transition-all"
                                 >
-                                    <option value="2026">{isEn ? '2026' : '2026년'}</option>
-                                    <option value="2025">{isEn ? '2025' : '2025년'}</option>
-                                    <option value="2024">2024</option>
+                                    {YEARS.map((value) => (
+                                        <option key={value} value={value}>{isEn ? value : `${value}년`}</option>
+                                    ))}
                                 </select>
                             </div>
 
@@ -263,10 +256,27 @@ const SalaryCalculator = () => {
                                     min="1"
                                     max="10"
                                     value={dependents}
-                                    onChange={(e) => setDependents(parseInt(e.target.value))}
+                                    onChange={(e) => changeDependents(parseInt(e.target.value))}
+                                    aria-label={isEn ? 'Number of dependents' : '부양가족 수'}
                                     className="w-full h-2 bg-gray-100 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-emerald-600 mb-2"
                                 />
                             </div>
+
+                            {dependents > 1 && (
+                                <div className="group">
+                                    <label htmlFor="salary-children" className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-3">{isEn ? 'Of these, children aged 8 to 20' : '그중 8세~20세 자녀 수'}</label>
+                                    <select
+                                        id="salary-children"
+                                        value={children}
+                                        onChange={(e) => setChildren(parseInt(e.target.value))}
+                                        className="w-full bg-gray-50 dark:bg-gray-900 border-2 border-gray-100 dark:border-gray-700 rounded-2xl p-4 font-bold text-gray-700 dark:text-white focus:border-emerald-500 outline-none transition-all"
+                                    >
+                                        {Array.from({ length: dependents }, (_, count) => (
+                                            <option key={count} value={count}>{isEn ? count : `${count}명`}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -418,11 +428,11 @@ const SalaryCalculator = () => {
                     tips={isEn ? [
                         "Check your payslip for 'Non-taxable' (비과세) items to be more accurate.",
                         "Meal allowance limit increased to 200,000 KRW recently.",
-                        "Insurance uses 2026 rates. Income tax is a rough estimate and differs from the official withholding table."
+                        "Income tax follows the official simplified withholding table (100% rate)."
                     ] : [
                         "월급 명세서에서 '비과세' 항목을 확인하여 입력하면 더 정확합니다.",
                         "식대 비과세 한도가 월 20만원으로 상향되었습니다.",
-                        "4대보험은 2026년 요율 기준입니다. 소득세는 간단한 추정치라 국세청 간이세액표와 차이가 있습니다."
+                        "소득세는 국세청 간이세액표 100% 기준입니다. 국민연금 상한액은 매년 7월에 바뀝니다."
                     ]}
                     faqs={toolFaqs}
                 />
