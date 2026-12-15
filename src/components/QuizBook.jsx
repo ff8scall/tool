@@ -13,6 +13,11 @@ const initialsOf = (text) => [...text].map((ch) => {
 
 const shuffle = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
 
+/** Questions with one set mistake show both spellings, in an order that does not give the answer away. */
+const listText = (item) => (item.wrong
+    ? `${item.question} (${[item.answer, item.wrong].sort().join(' / ')})`
+    : item.question);
+
 const OTHER_QUIZZES = [
     ['nonsense-quiz', '넌센스 퀴즈'],
     ['idiom-quiz', '사자성어 퀴즈'],
@@ -27,7 +32,8 @@ const plainButton = 'rounded-xl border border-border bg-card px-5 py-4 text-lg f
 
 /**
  * A quiz to play plus the full list of questions and answers below it.
- * mode "reveal": think, open the answer, mark yourself. mode "choice": pick one of four.
+ * mode "reveal": think, open the answer, mark yourself. mode "choice": pick one of four,
+ * or one of two when the item carries its own wrong answer.
  */
 const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
     const total = categories.reduce((sum, c) => sum + c.items.length, 0);
@@ -73,7 +79,7 @@ const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
         setQuestions(chosen.map((q) => ({
             ...q,
             options: mode === 'choice'
-                ? shuffle([q.answer, ...shuffle(pool.filter((p) => p.answer !== q.answer)).slice(0, 3).map((p) => p.answer)])
+                ? shuffle(q.wrong ? [q.answer, q.wrong] : [q.answer, ...shuffle(pool.filter((p) => p.answer !== q.answer)).slice(0, 3).map((p) => p.answer)])
                 : null,
         })));
         setIndex(0);
@@ -106,7 +112,7 @@ const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
     };
 
     const copyCategory = (c) => {
-        const q = c.items.map((item, i) => `${i + 1}. ${item.question}`).join('\n');
+        const q = c.items.map((item, i) => `${i + 1}. ${listText(item)}`).join('\n');
         const a = c.items.map((item, i) => `${i + 1}. ${item.answer}`).join('\n');
         copy(`[${name}] ${c.label}\n\n${q}\n\n[정답]\n${a}`, `${c.label} ${c.items.length}문제를 복사했습니다.`);
         track('quiz_copy', { quiz: id, category: c.id });
@@ -191,12 +197,12 @@ const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
                         <div className="flex items-center justify-between gap-3">
                             <p className="font-semibold text-muted-foreground">
                                 {index + 1} / {questions.length}
-                                <span className="ml-3 text-foreground">맞힌 문제 {right}</span>
+                                <span className="ml-3 whitespace-nowrap text-foreground">정답 {right}</span>
                             </p>
                             <button
                                 type="button"
                                 onClick={() => setBig(!big)}
-                                className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted"
+                                className="flex shrink-0 items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted"
                             >
                                 {big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                                 {big ? '원래 크기' : '크게 보기'}
@@ -252,7 +258,7 @@ const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
                             </div>
                         </div>
 
-                        {!answered && (
+                        {!answered && !current.wrong && (
                             <div className={`grid gap-3 ${mode === 'reveal' ? 'grid-cols-2' : 'grid-cols-1'}`}>
                                 <button type="button" onClick={() => setHint(true)} disabled={hint} className={`${plainButton} disabled:opacity-50`}>초성 힌트</button>
                                 {mode === 'reveal' && <button type="button" onClick={() => setOpened(true)} className={primaryButton}>정답 보기</button>}
@@ -326,7 +332,7 @@ const QuizBook = ({ id, name, intro, categories, mode, questionLabel }) => {
                             {c.items.map((item, i) => (
                                 <li key={item.question}>
                                     <details>
-                                        <summary className="cursor-pointer px-4 py-3 font-medium text-foreground hover:bg-muted">{i + 1}. {item.question}</summary>
+                                        <summary className="cursor-pointer px-4 py-3 font-medium text-foreground hover:bg-muted">{i + 1}. {listText(item)}</summary>
                                         <div className="px-4 pb-4">
                                             <p className="text-lg font-bold text-primary">{item.answer}</p>
                                             <p className="text-sm text-muted-foreground">{item.note}</p>

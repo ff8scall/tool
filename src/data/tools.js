@@ -1554,12 +1554,12 @@ export const tools = [
     {
         id: 'spelling-quiz',
         title: '맞춤법 퀴즈',
-        description: '자주 틀리는 우리말 맞춤법과 띄어쓰기를 퀴즈로 풀어보세요. 올바른 표현법을 익히고 국어 실력을 한 단계 높일 수 있습니다.',
+        description: '자주 틀리는 맞춤법 퀴즈 137문제입니다. 되·돼, 안·않, 며칠, 웬일, 띄어쓰기까지 빈칸에 알맞은 표기를 고르고 정답과 풀이를 바로 확인하세요. 틀린 문제만 다시 풀 수 있습니다.',
         path: '/spelling-quiz',
         category: 'trivia',
         icon: Edit,
         color: 'bg-blue-500',
-        keywords: ['맞춤법', '우리말', '국어실력']
+        keywords: ['맞춤법', '맞춤법퀴즈', '맞춤법테스트', '띄어쓰기', '우리말', '국어실력']
     },
     {
         id: 'vocabulary-test',
