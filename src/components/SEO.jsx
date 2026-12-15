@@ -1,186 +1,112 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { tools } from '../data/tools';
+import { findAbility, HUB_ID } from '../data/abilities';
+import { absoluteUrl, findTool, hasEnglish, SITE_URL, stripLang } from '../utils/localized';
 
-const SEO = ({ title, description, keywords, image, schema, category, faqs, steps, canonical }) => {
+const SITE_NAME = 'Tool Hive';
+
+// Pages used to append their own brand ("| Tool Hive", "- Utility Hub"); keep exactly one.
+const withoutBrand = (title) => title.replace(/\s*[|-]\s*(?:Tool Hive|Utility Hub|유틸리티 허브)\s*$/i, '').trim();
+
+/**
+ * Head tags for one page. For registered tools the title and description come from
+ * src/locales/*.json, so search results, category lists and the page always agree;
+ * the props are the fallback for pages that are not in the tool registry.
+ */
+const SEO = ({ title, description, image, schema, faqs }) => {
     const location = useLocation();
-    const { lang } = useLanguage();
-    const siteTitle = 'Tool Hive';
-    const siteUrl = 'https://tool.lego-sia.com';
+    const { lang, t } = useLanguage();
+    const isEn = lang === 'en';
 
-    // Current page URL (normalized - no trailing slash, no hash for SEO)
-    const normalizedPath = location.pathname.replace(/\/$/, '') || '';
-    
-    // Find primary path from tools data to handle aliases
-    const primaryPath = useMemo(() => {
-        const cleanPathForLookup = normalizedPath.replace(/^\/(?:ko|en)(?=\/|$)/, '') || '/';
-        const matchingTool = tools.find(t => 
-            t.path === cleanPathForLookup || 
-            (t.path === '/' && cleanPathForLookup === '/')
-        );
-        return matchingTool ? matchingTool.path : cleanPathForLookup;
-    }, [normalizedPath]);
+    const path = stripLang(location.pathname);
+    const tool = findTool(path);
+    const pageTitle = withoutBrand(tool ? t(`tools.${tool.id}.title`, { defaultValue: title }) : title || SITE_NAME);
+    const pageDescription = tool ? t(`tools.${tool.id}.description`, { defaultValue: description }) : description;
+    const fullTitle = pageTitle.startsWith(SITE_NAME) ? pageTitle : `${pageTitle} | ${SITE_NAME}`;
 
-    const localizedPrimaryPath = lang === 'en' ? `/en${primaryPath === '/' ? '' : primaryPath}` : primaryPath;
-    const currentUrl = canonical || `${siteUrl}${localizedPrimaryPath.replace(/\/$/, '') || ''}`;
-    
-    const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
-    const defaultDescription = lang === 'en' 
-        ? 'Explore over 134 free online web tools designed to make your daily life easier and more productive. From fun fortune telling and MBTI tests to professional unit converters, financial calculators, developer utilities, and text analysis tools, Tool Hive provides high-quality digital solutions without any sign-up required.'
-        : '일상을 더 쉽고 편리하게 만드는 134가지 이상의 다양한 온라인 웹 도구 모음입니다. 사주팔자, MBTI, 운세 테스트부터 단위 변환기, 재무 계산기, 개발자 유틸리티, 텍스트 분석까지 전문가 수준의 도구를 별도 가입 없이 무료로 즉시 이용해 보세요. 당신의 생산성을 높여주는 최고의 디지털 도구 상자입니다.';
-    const metaDescription = description || defaultDescription;
-    const metaKeywords = keywords 
-        ? `${keywords}, ${lang === 'en' ? 'utility, tools, calculator, converter' : '유틸리티, 도구, 계산기, 변환기'}` 
-        : (lang === 'en' ? 'utility, tools, calculator, converter, web tools' : '유틸리티, 도구, 계산기, 변환기, 웹 툴');
+    const currentUrl = absoluteUrl(path, lang);
+    const koUrl = absoluteUrl(path, 'ko');
+    // Made by scripts/generate-og-images.js
+    const ownImage = tool && (tool.id === HUB_ID || findAbility(tool.id)) ? `${SITE_URL}/og/${tool.id}.png` : null;
+    const ogImage = image || ownImage || `${SITE_URL}/og-image.png`;
 
-    // Default OG image
-    const defaultImage = `${siteUrl}/og-image.png`;
-    const ogImage = image || defaultImage;
-
-    // Internationalization URLs
-    const cleanPath = normalizedPath.replace(/^\/(?:ko|en)(?=\/|$)/, '') || '';
-    const koUrl = `${siteUrl}${cleanPath}` || siteUrl;
-    const enUrl = `${siteUrl}/en${cleanPath}`.replace(/\/$/, '') || `${siteUrl}/en`;
-
-    // WebSite Schema
-    const websiteSchema = {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": siteTitle,
-        "url": siteUrl,
-        "description": metaDescription,
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": `${siteUrl}/search?q={search_term_string}`,
-            "query-input": "required name=search_term_string"
-        }
-    };
-
-    // Breadcrumb Schema
-    const breadcrumbSchema = {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": lang === 'en' ? 'Home' : '홈',
-                "item": siteUrl
-            }
-        ]
-    };
-
-    if (category) {
-        const categoryMap = {
-            '단위 변환': 'unit',
-            '생활/금융': 'finance',
-            '텍스트': 'text',
-            '개발': 'dev',
-            '개발자 도구': 'dev',
-            '유틸리티': 'utility',
-            '건강': 'health',
-            '게임': 'games',
-            '운세/재미': 'fun'
-        };
-        const categoryId = categoryMap[category] || category;
-
-        breadcrumbSchema.itemListElement.push({
-            "@type": "ListItem",
-            "position": 2,
-            "name": category,
-            "item": `${siteUrl}/category/${categoryId}`
+    const schemas = [];
+    if (path === '/') {
+        schemas.push({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: SITE_NAME,
+            url: currentUrl,
+            inLanguage: lang,
         });
-
-        if (title) {
-            breadcrumbSchema.itemListElement.push({
-                "@type": "ListItem",
-                "position": 3,
-                "name": title,
-                "item": currentUrl
+    } else {
+        const crumbs = [{ name: isEn ? 'Home' : '홈', item: absoluteUrl('/', lang) }];
+        if (tool) {
+            crumbs.push({
+                name: t(`common.categories.${tool.category}`),
+                item: absoluteUrl(`/category/${tool.category}`, lang),
             });
         }
-    } else if (title) {
-        breadcrumbSchema.itemListElement.push({
-            "@type": "ListItem",
-            "position": 2,
-            "name": title,
-            "item": currentUrl
+        crumbs.push({ name: pageTitle.split('|')[0].trim(), item: currentUrl });
+        schemas.push({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
         });
     }
-
-    const schemas = [websiteSchema, breadcrumbSchema];
+    if (tool) {
+        schemas.push({
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: pageTitle.split('|')[0].trim(),
+            url: currentUrl,
+            description: pageDescription,
+            inLanguage: lang,
+            operatingSystem: 'Any',
+            browserRequirements: 'Requires JavaScript',
+            applicationCategory: tool.category === 'games' ? 'GameApplication' : 'UtilitiesApplication',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+        });
+    }
+    if (faqs?.length) {
+        schemas.push({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.q,
+                acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            })),
+        });
+    }
     if (schema) schemas.push(schema);
-
-    // FAQ Schema
-    if (faqs && faqs.length > 0) {
-        schemas.push({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "mainEntity": faqs.map(faq => ({
-                "@type": "Question",
-                "name": faq.q,
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": faq.a
-                }
-            }))
-        });
-    }
-
-    // HowTo Schema
-    if (steps && steps.length > 0 && title) {
-        schemas.push({
-            "@context": "https://schema.org",
-            "@type": "HowTo",
-            "name": lang === 'en' ? `How to use ${title}` : `${title} 사용 방법`,
-            "step": steps.map((step, index) => ({
-                "@type": "HowToStep",
-                "position": index + 1,
-                "text": step
-            }))
-        });
-    }
 
     return (
         <Helmet>
             <html lang={lang} />
-            {/* Basic Meta Tags */}
             <title>{fullTitle}</title>
-            <meta name="description" content={metaDescription} />
-            <meta name="keywords" content={metaKeywords} />
+            <meta name="description" content={pageDescription} />
             <link rel="canonical" href={currentUrl} />
-            <link rel="alternate" hreflang="x-default" href={siteUrl} />
-            <link rel="alternate" hreflang="ko" href={koUrl} />
-            <link rel="alternate" hreflang="en" href={enUrl} />
+            {hasEnglish(path) && <link rel="alternate" hreflang="ko" href={koUrl} />}
+            {hasEnglish(path) && <link rel="alternate" hreflang="en" href={absoluteUrl(path, 'en')} />}
+            {hasEnglish(path) && <link rel="alternate" hreflang="x-default" href={koUrl} />}
 
-            {/* Open Graph / Facebook */}
             <meta property="og:type" content="website" />
             <meta property="og:url" content={currentUrl} />
             <meta property="og:title" content={fullTitle} />
-            <meta property="og:description" content={metaDescription} />
+            <meta property="og:description" content={pageDescription} />
             <meta property="og:image" content={ogImage} />
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
-            <meta property="og:site_name" content={siteTitle} />
-            <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
-
-            {/* Twitter Card */}
+            <meta property="og:site_name" content={SITE_NAME} />
+            <meta property="og:locale" content={isEn ? 'en_US' : 'ko_KR'} />
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:url" content={currentUrl} />
-            <meta name="twitter:title" content={fullTitle} />
-            <meta name="twitter:description" content={metaDescription} />
-            <meta name="twitter:image" content={ogImage} />
 
-            {/* Additional Meta Tags */}
-            <meta name="robots" content="index, follow" />
-            <meta name="author" content="Tool Hive" />
-
-            {/* Schema.org JSON-LD */}
             {schemas.map((s, i) => (
                 <script key={i} type="application/ld+json">
-                    {JSON.stringify(s)}
+                    {JSON.stringify(s).replace(/</g, '\\u003c')}
                 </script>
             ))}
         </Helmet>

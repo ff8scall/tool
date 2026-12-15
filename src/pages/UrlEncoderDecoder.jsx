@@ -87,7 +87,7 @@ const UrlEncoderDecoder = () => {
                 </p>
             </div>
 
-            <div className="grid md:grid-cols-[1fr,auto,1fr] gap-4 items-start">
+            <div className="grid md:grid-cols-[1fr_auto_1fr] gap-4 items-start">
                 <div className="card p-4 space-y-3 h-full mb-4 md:mb-0">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                         {isEn ? `Input (${mode === 'encode' ? 'Plain Text' : 'Encoded URL'})` : `입력 (${mode === 'encode' ? '텍스트' : '인코딩된 URL'})`}

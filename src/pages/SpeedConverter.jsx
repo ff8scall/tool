@@ -77,7 +77,7 @@ const SpeedConverter = () => {
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
                 <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{isEn ? 'Value' : '변환할 값'}</label>
-                    <div className="flex gap-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
                         <input
                             type="number"
                             value={value}
@@ -102,7 +102,7 @@ const SpeedConverter = () => {
 
                 <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{isEn ? 'Result' : '변환 결과'}</label>
-                    <div className="flex gap-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
                         <div className="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg font-semibold text-lg dark:text-white">
                             {convert() || '0'}
                         </div>

@@ -24,7 +24,7 @@
     "privacy": "Privacy Policy",
     "contact": "Contact Us",
     "sitemap": "Sitemap",
-    "footerDescription": "\"Over 138 free online tools to make your daily life easier\"",
+    "footerDescription": "\"Over 90 free online tools to make your daily life easier\"",
     "tabs": {
       "all": "All",
       "best": "Popular/Recommend"
@@ -78,7 +78,7 @@
     },
     "minimum-wage": {
       "title": "Minimum Wage Calculator",
-      "description": "Instantly verify if your hourly wage aligns with the 2025 mandated legal minimum wage. Automatically compute your expected monthly income and strict weekly holiday allowances for part-time jobs."
+      "description": "Instantly verify if your hourly wage aligns with the 2026 (10,320 KRW) or 2027 (10,700 KRW) legal minimum wage. Automatically compute your expected monthly income and strict weekly holiday allowances for part-time jobs."
     },
     "compound-interest": {
       "title": "Compound Interest Calculator",
@@ -315,6 +315,10 @@
     "life-expectancy": {
       "title": "Life Expectancy Test | Health & Habits Survey",
       "description": "Take a fascinating and fun survey about your daily habits, diet, and exercise routine to see your estimated life expectancy and receive practical tips for a healthier lifestyle. Reflect on your current health choices and discover how small changes in your lifestyle can lead to a longer, more vibrant, and energetic life with our free test."
+    },
+    "ability-test": {
+      "title": "Ability Tests | Ten Quick Tests, One Score Card",
+      "description": "Test your hearing age, number memory, reaction time, pitch, color sense, click speed, moving eyesight, aim and typing speed for free. See all ten results on one chart and challenge a friend. No sign-up needed."
     },
     "reaction-test": {
       "title": "Reaction Time Test | Measure Your Reflex Speed Online",

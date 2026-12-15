@@ -5,10 +5,18 @@ import ToolGuide from '../components/ToolGuide';
 import ShareButtons from '../components/ShareButtons';
 import { useLanguage } from '../context/LanguageContext';
 
+// Employee share per year. pensionCap = monthly income ceiling x rate, using the
+// ceiling that applies from July of that year.
+const INSURANCE = {
+    '2026': { pension: 0.0475, pensionCap: 6590000 * 0.0475, health: 0.03595, longTerm: 0.1314, employment: 0.009 },
+    '2025': { pension: 0.045, pensionCap: 6370000 * 0.045, health: 0.03545, longTerm: 0.1295, employment: 0.009 },
+    '2024': { pension: 0.045, pensionCap: 6170000 * 0.045, health: 0.03545, longTerm: 0.1295, employment: 0.009 }
+};
+
 const SalaryCalculator = () => {
     const { lang, t } = useLanguage();
     const isEn = lang === 'en';
-    const [year, setYear] = useState('2025');
+    const [year, setYear] = useState('2026');
     const [annualSalary, setAnnualSalary] = useState('');
     const [nonTaxable, setNonTaxable] = useState('200,000');
     const [dependents, setDependents] = useState(1);
@@ -48,16 +56,11 @@ const SalaryCalculator = () => {
         const monthlyNonTaxable = cleanNumber(nonTaxable);
         const monthlyTaxable = Math.max(0, monthlySalary - monthlyNonTaxable);
 
-        let pensionRate = 0.045;
-        let healthRate = 0.03545;
-        let longTermRate = 0.1295;
-        let empRate = 0.009;
-        let pensionLimit = 265500;
-
-        const nationalPension = Math.min(monthlyTaxable * pensionRate, pensionLimit);
-        const healthInsurance = monthlyTaxable * healthRate;
-        const longTermCare = healthInsurance * longTermRate;
-        const employmentInsurance = monthlyTaxable * empRate;
+        const rates = INSURANCE[year];
+        const nationalPension = Math.min(monthlyTaxable * rates.pension, rates.pensionCap);
+        const healthInsurance = monthlyTaxable * rates.health;
+        const longTermCare = healthInsurance * rates.longTerm;
+        const employmentInsurance = monthlyTaxable * rates.employment;
 
         const totalInsurance = nationalPension + healthInsurance + longTermCare + employmentInsurance;
 
@@ -151,11 +154,11 @@ const SalaryCalculator = () => {
     };
 
     const toolFaqs = isEn ? [
-        { q: "What is the 2025 minimum wage and salary changes?", a: "The 2025 minimum hourly wage is 10,030 KRW. Social insurance rates have been frozen, so the net pay for the same gross salary remains similar to 2024." },
+        { q: "What changed in take-home pay in 2026?", a: "The employee share of national pension rose from 4.5% to 4.75% and health insurance from 3.545% to 3.595%, so net pay for the same gross salary is slightly lower than in 2025." },
         { q: "What is included in non-taxable amount?", a: "The most common item is meal allowance (up to 200,000 KRW/month). Others include vehicle subsidies, childcare allowances, etc. Higher non-taxable amounts reduce your taxes and insurance premiums." },
         { q: "How are dependents defined?", a: "Includes yourself, and spouses, parents, or children with annual income below 1 million KRW. Each dependent grants a deduction that increases your take-home pay." }
     ] : [
-        { "q": "2025년 최저임금과 연봉 실수령액에 변화가 있나요?", "a": "2025년 최저시급은 10,030원으로 결정되었으며, 4대보험 요율은 국민들의 부담을 고려하여 2024년과 동일하게 전면 동결되었습니다." },
+        { "q": "2026년에 실수령액이 줄어든 이유는 무엇인가요?", "a": "국민연금 근로자 부담률이 4.5%에서 4.75%로, 건강보험이 3.545%에서 3.595%로 올랐기 때문입니다. 장기요양보험료는 건강보험료의 13.14%, 고용보험은 0.9%입니다." },
         { "q": "비과세액에는 어떤 것들이 포함되나요?", "a": "식대(월 최대 20만원), 자가운전보조금(월 20만원), 자녀보육수당(월 20만원) 등이 포함될 수 있습니다." },
         { "q": "부양가족 기준은 어떻게 되나요?", "a": "본인 및 연간 소득금액이 100만원 이하인 배우자, 부모, 자녀 등이 포함될 수 있습니다." }
     ];
@@ -165,7 +168,7 @@ const SalaryCalculator = () => {
             <SEO
                 title={t('tools.salary.title')}
                 description={t('tools.salary.description')}
-                keywords={isEn ? "salary calculator korea, net pay calculator, korea income tax, 4 major insurances korea, paycheck analysis" : "연봉실수령액계산기, 2025연봉계산기, 월급계산기, 4대보험계산, 소득세계산, 비과세식대"}
+                keywords={isEn ? "salary calculator korea, net pay calculator, korea income tax, 4 major insurances korea, paycheck analysis" : "연봉실수령액계산기, 2026연봉계산기, 월급계산기, 4대보험계산, 소득세계산, 비과세식대"}
                 category="finance"
                 faqs={toolFaqs}
             />
@@ -178,7 +181,7 @@ const SalaryCalculator = () => {
                     {isEn ? 'Salary Net Pay Calculator' : '연봉 실수령액 계산기'}
                 </h1>
                 <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-medium">
-                    {isEn ? '2025 Updated! Calculate your real monthly take-home pay after taxes and insurance in Korea.' : '2025년 최신 요율 반영! 세금과 보험료를 뺀 진짜 내 월급을 스마트하게 분석합니다.'}
+                    {isEn ? 'Estimate your monthly take-home pay in Korea with 2026 social insurance rates.' : '2026년 4대보험 요율을 반영해 세금과 보험료를 뺀 월 실수령액을 추정합니다.'}
                 </p>
             </header>
 
@@ -199,8 +202,8 @@ const SalaryCalculator = () => {
                                     onChange={(e) => setYear(e.target.value)}
                                     className="w-full bg-gray-50 dark:bg-gray-900 border-2 border-gray-100 dark:border-gray-700 rounded-2xl p-4 font-bold text-gray-700 dark:text-white focus:border-emerald-500 outline-none transition-all"
                                 >
-                                    <option value="2026">{isEn ? '2026 (Est.)' : '2026년 (예상)'}</option>
-                                    <option value="2025">{isEn ? '2025 (Latest)' : '2025년 (최신 소득세 반영)'}</option>
+                                    <option value="2026">{isEn ? '2026' : '2026년'}</option>
+                                    <option value="2025">{isEn ? '2025' : '2025년'}</option>
                                     <option value="2024">2024</option>
                                 </select>
                             </div>
@@ -386,7 +389,7 @@ const SalaryCalculator = () => {
                             <div className="p-6 bg-white dark:bg-gray-800 rounded-3xl shadow-lg mb-6">
                                 <DollarSign size={48} className="text-gray-200" />
                             </div>
-                            <h3 className="text-xl font-black text-gray-300 mb-2">{isEn ? 'No Data' : '데이터가 없습니다'}</h3>
+                            <h3 className="text-xl font-black text-gray-500 dark:text-gray-400 mb-2">{isEn ? 'No Data' : '데이터가 없습니다'}</h3>
                             <p className="text-gray-400 max-w-sm font-medium leading-relaxed">
                                 {isEn ? 'Enter your annual salary on the left to generate a detailed net pay report.' : '좌측 폼에 연봉 정보를 입력하시면 상세한 실수령액 분석 리포트가 생성됩니다.'}
                             </p>
@@ -415,11 +418,11 @@ const SalaryCalculator = () => {
                     tips={isEn ? [
                         "Check your payslip for 'Non-taxable' (비과세) items to be more accurate.",
                         "Meal allowance limit increased to 200,000 KRW recently.",
-                        "This tool reflects the latest 2025 frozen insurance rates."
+                        "Insurance uses 2026 rates. Income tax is a rough estimate and differs from the official withholding table."
                     ] : [
                         "월급 명세서에서 '비과세' 항목을 확인하여 입력하면 더 정확합니다.",
                         "식대 비과세 한도가 월 20만원으로 상향되었습니다.",
-                        "2025년 동결된 보험 요율을 반영하고 있습니다."
+                        "4대보험은 2026년 요율 기준입니다. 소득세는 간단한 추정치라 국세청 간이세액표와 차이가 있습니다."
                     ]}
                     faqs={toolFaqs}
                 />

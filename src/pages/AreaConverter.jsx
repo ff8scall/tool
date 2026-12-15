@@ -85,7 +85,7 @@ const AreaConverter = () => {
             <div className="card p-6 space-y-6">
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">{isEn ? 'Value' : '변환할 값'}</label>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col sm:flex-row gap-3">
                         <input
                             type="number"
                             value={value}
@@ -96,7 +96,7 @@ const AreaConverter = () => {
                         <select
                             value={fromUnit}
                             onChange={(e) => setFromUnit(e.target.value)}
-                            className="input w-44"
+                            className="input sm:w-44"
                         >
                             {Object.entries(activeUnits).map(([key, unit]) => (
                                 <option key={key} value={key}>{unit.name}</option>
@@ -117,14 +117,14 @@ const AreaConverter = () => {
 
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-muted-foreground">{isEn ? 'Result' : '변환 결과'}</label>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col sm:flex-row gap-3">
                         <div className="input flex-1 bg-secondary/50 flex items-center font-bold text-lg">
                             {convert() || '0'}
                         </div>
                         <select
                             value={toUnit}
                             onChange={(e) => setToUnit(e.target.value)}
-                            className="input w-44"
+                            className="input sm:w-44"
                         >
                             {Object.entries(activeUnits).map(([key, unit]) => (
                                 <option key={key} value={key}>{unit.name}</option>

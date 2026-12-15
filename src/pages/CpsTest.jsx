@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { MousePointer2, RefreshCw, Zap, Trophy, Share2 } from 'lucide-react';
+import { MousePointer2, RefreshCw, Zap, Trophy } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import ShareButtons from '../components/ShareButtons';
+import AbilityResult from '../components/AbilityResult';
 
 const CpsTest = () => {
     const { lang } = useLanguage();
@@ -17,31 +17,27 @@ const CpsTest = () => {
     // Ripple effect state
     const [ripples, setRipples] = useState([]);
 
-    useEffect(() => {
-        let interval;
-        if (isActive && timeLeft > 0) {
-            interval = setInterval(() => {
-                setTimeLeft((prev) => {
-                    if (prev <= 0.1) { // Use 0.1 to prevent float issues
-                        finishGame();
-                        return 0;
-                    }
-                    return prev - 0.1;
-                });
-            }, 100);
-        }
-        return () => clearInterval(interval);
-    }, [isActive, timeLeft]);
+    const endsAt = useRef(0);
 
-    const finishGame = () => {
-        setIsActive(false);
-        setIsFinished(true);
-    };
+    // Measured against the clock: counting down in 0.1 s steps ran slow and inflated the score.
+    useEffect(() => {
+        if (!isActive) return undefined;
+        const interval = setInterval(() => {
+            const left = Math.max(0, (endsAt.current - performance.now()) / 1000);
+            setTimeLeft(left);
+            if (left === 0) {
+                setIsActive(false);
+                setIsFinished(true);
+            }
+        }, 50);
+        return () => clearInterval(interval);
+    }, [isActive]);
 
     const handleClick = (e) => {
         if (isFinished) return;
 
         if (!isActive) {
+            endsAt.current = performance.now() + duration * 1000;
             setIsActive(true);
         }
 
@@ -52,7 +48,7 @@ const CpsTest = () => {
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        const newRipple = { x, y, id: Date.now() };
+        const newRipple = { x, y, id: performance.now() };
         setRipples((prev) => [...prev, newRipple]);
 
         // Remove ripple after animation
@@ -162,10 +158,6 @@ const CpsTest = () => {
                                 <RefreshCw className="w-5 h-5" />
                                 {isEn ? 'Try Again' : '다시 시도'}
                             </button>
-                            <ShareButtons 
-                                title={isEn ? `CPS Test Result: ${cps} CPS` : `CPS 테스트 결과: ${cps} CPS`}
-                                description={isEn ? `My clicking speed is ${cps} CPS! Rank: ${getRank(cps).title}. Can you beat me?` : `내 클릭 속도는 ${cps} CPS! 등급은 ${getRank(cps).title}입니다. 도전해보세요!`}
-                            />
                         </div>
                     </div>
                 ) : (
@@ -182,10 +174,9 @@ const CpsTest = () => {
                         </div>
 
                         <div
-                            onMouseDown={handleClick}
-                            onTouchStart={(e) => { e.preventDefault(); handleClick(e); }}
+                            onPointerDown={handleClick}
                             className={`
-                                relative h-72 bg-secondary/10 rounded-3xl border-4 border-dashed border-border flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden
+                                relative h-72 touch-manipulation bg-secondary/10 rounded-3xl border-4 border-dashed border-border flex flex-col items-center justify-center cursor-pointer transition-all overflow-hidden
                                 ${isActive ? 'bg-primary/5 border-primary/20 rotate-0' : 'hover:bg-secondary/20'}
                             `}
                         >
@@ -228,6 +219,15 @@ const CpsTest = () => {
                     </>
                 )}
             </div>
+
+            {isFinished && (
+                <AbilityResult
+                    id="cps-test"
+                    value={Number(cps)}
+                    counts={duration >= 5}
+                    note={duration >= 5 ? '' : (isEn ? 'Only runs of 5 seconds or longer go on your ability card.' : '5초 이상 잰 기록만 내 능력치에 들어가요.')}
+                />
+            )}
 
             <ToolGuide
                 title={isEn ? "CPS Test - Ultimate Guide" : "CPS 테스트 가이드"}

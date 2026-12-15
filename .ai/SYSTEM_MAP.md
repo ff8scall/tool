@@ -18,12 +18,13 @@
 ## 📂 폴더 구조 및 역할
 - `src/`: 소스 코드 핵심부
   - `pages/`: 138개의 개별 도구 페이지 (Main Logic)
-  - `components/`: 재사용 가능한 UI 컴포넌트
+  - `components/`: 재사용 가능한 UI 컴포넌트 (Breadcrumbs, SEO, ToolGuide 등)
   - `context/`: 전역 상태 관리
   - `hooks/`: 커스텀 리액트 훅
   - `locales/`: 다국어 지원 (i18n)
 - `scripts/`: 빌드 및 운영 보조 스크립트
   - `generate-sitemap.js`: 사이트맵 자동 생성
+  - `generate-static-pages.js`: SEO용 정적 페이지 생성
   - `submit-indexnow.js`: 검색 엔진 인덱싱 요청
   - `copy-404.js`: Vercel/SPA 배포용 404 페이지 복사
 - `public/`: 정적 자산 및 검색 엔진 인증 파일

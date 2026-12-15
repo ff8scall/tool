@@ -223,7 +223,7 @@ const CurrencyConverter = () => {
             </div>
 
             <div className="card p-8 space-y-8">
-                <div className="grid md:grid-cols-[1fr,auto,1fr] gap-6 items-center">
+                <div className="grid md:grid-cols-[1fr_auto_1fr] gap-6 items-center">
                     <div className="space-y-2">
                         <label className="text-sm font-medium text-muted-foreground">{isEn ? 'From Amount' : '보낼 금액'}</label>
                         <div className="flex gap-2">
@@ -238,7 +238,7 @@ const CurrencyConverter = () => {
                             <select
                                 value={fromCurrency}
                                 onChange={(e) => setFromCurrency(e.target.value)}
-                                className="input w-36 text-lg"
+                                className="input shrink-0 w-32 sm:w-36 px-3 text-base sm:text-lg"
                             >
                                 {Object.keys(activeInfo).map((code) => (
                                     <option key={code} value={code}>
@@ -252,7 +252,7 @@ const CurrencyConverter = () => {
                         </div>
                     </div>
 
-                    <div className="flex justify-center mt-6">
+                    <div className="flex justify-center md:mt-6">
                         <button
                             onClick={swapCurrencies}
                             className="p-3 rounded-full bg-secondary hover:bg-secondary/80 transition-colors"
@@ -270,7 +270,7 @@ const CurrencyConverter = () => {
                             <select
                                 value={toCurrency}
                                 onChange={(e) => setToCurrency(e.target.value)}
-                                className="input w-36 text-lg"
+                                className="input shrink-0 w-32 sm:w-36 px-3 text-base sm:text-lg"
                             >
                                 {Object.keys(activeInfo).map((code) => (
                                     <option key={code} value={code}>

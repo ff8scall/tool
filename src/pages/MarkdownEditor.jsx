@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Eye, Code, Copy, Download, Trash2, Split } from 'lucide-react';
+import { FileText, Eye, Code, Copy, Download, Trash2, Split, Check } from 'lucide-react';
 import { marked } from 'marked';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';

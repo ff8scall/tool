@@ -3,6 +3,7 @@ import { Calendar, Clock, ArrowRight, Briefcase } from 'lucide-react';
 import { format, addDays, subDays, differenceInDays, parseISO, eachDayOfInterval, isWeekend } from 'date-fns';
 import { ko, enUS } from 'date-fns/locale';
 import SEO from '../components/SEO';
+import ShareButtons from '../components/ShareButtons';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
 

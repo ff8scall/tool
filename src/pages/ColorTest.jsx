@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Share2, RefreshCw, Eye, Play, Trophy, Zap, AlertCircle } from 'lucide-react';
+import { RefreshCw, Eye, Play, Trophy, Zap } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const ColorTest = () => {
     const { lang } = useLanguage();
@@ -16,6 +17,8 @@ const ColorTest = () => {
     const [targetIndex, setTargetIndex] = useState(null);
     
     const timerRef = useRef(null);
+
+    useEffect(() => () => clearInterval(timerRef.current), []);
 
     const generateLevel = (currentLevel) => {
         const size = Math.min(Math.floor(currentLevel / 2) + 2, 8);
@@ -81,23 +84,6 @@ const ColorTest = () => {
         if (finalScore >= 200) return { title: isEn ? "Designer Vision" : "전문 디자이너급", desc: isEn ? "You have a very sharp eye for detail and color nuance." : "미묘한 색깔 차이도 아주 잘 잡아내시는군요.", color: "text-blue-600" };
         if (finalScore >= 100) return { title: isEn ? "Normal Human" : "평범한 눈", desc: isEn ? "You have standard human color vision." : "표준적인 색감 능력을 갖추고 있습니다.", color: "text-green-600" };
         return { title: isEn ? "Need Screen Calibration?" : "색 구분이 힘드신가요?", desc: isEn ? "Check your monitor settings or maybe you're just tired today." : "화면 설정이 이상하거나 오늘 조금 피곤하신 것 같네요.", color: "text-rose-500" };
-    };
-
-    const shareResult = () => {
-        const rank = getRank(score);
-        const text = isEn 
-            ? `My color vision score is ${score}! Rank: ${rank.title}. Can you beat me?` 
-            : `저의 색감 테스트 점수는 ${score}점, 등급은 ${rank.title}입니다! 당신의 눈은 안녕하신가요?`;
-        if (navigator.share) {
-            navigator.share({
-                title: isEn ? 'Color Blindness/Vision Test' : '색감 능력 테스트',
-                text: text,
-                url: window.location.href,
-            });
-        } else {
-            alert(isEn ? 'Link copied to clipboard!' : '링크가 복사되었습니다!');
-            navigator.clipboard.writeText(window.location.href);
-        }
     };
 
     const toolFaqs = isEn ? [
@@ -241,17 +227,12 @@ const ColorTest = () => {
                                 <RefreshCw className="w-6 h-6 mr-3" />
                                 {isEn ? 'RETRY' : '다시하기'}
                             </button>
-                            <button
-                                onClick={shareResult}
-                                className="flex-1 flex items-center justify-center px-8 py-5 bg-primary text-white rounded-2xl font-black text-lg hover:scale-105 transition-all shadow-xl shadow-primary/20 active:scale-95 italic uppercase"
-                            >
-                                <Share2 className="w-6 h-6 mr-3" />
-                                {isEn ? 'BROADCAST' : '결과 공유'}
-                            </button>
                         </div>
                     </div>
                 )}
             </div>
+
+            {gameState === 'result' && <div className="mt-8"><AbilityResult id="color-test" value={score / 10} /></div>}
 
             <div className="mt-20">
                 <ToolGuide

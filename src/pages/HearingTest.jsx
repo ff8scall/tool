@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Share2, RefreshCw, Volume2, Ear, Play, Square, AlertTriangle, Zap } from 'lucide-react';
+import { RefreshCw, Volume2, Ear, Play, Square, AlertTriangle } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const HearingTest = () => {
     const { lang } = useLanguage();
@@ -21,22 +22,20 @@ const HearingTest = () => {
         { hz: 12000, age: isEn ? "Under 50s" : "50대 이하", desc: isEn ? "Typical hearing for age 50" : "50대 정도의 청력" },
         { hz: 14000, age: isEn ? "Under 40s" : "40대 이하", desc: isEn ? "Typical hearing for age 40" : "40대 정도의 청력" },
         { hz: 15000, age: isEn ? "Under 30s" : "30대 이하", desc: isEn ? "Typical hearing for age 30" : "30대 정도의 청력" },
-        { hz: 16000, age: isEn ? "Under 25s" : "24대 이하", desc: isEn ? "Typical hearing for age 24" : "20대 중반 정도의 청력" },
+        { hz: 16000, age: isEn ? "Under 25s" : "20대 중반 이하", desc: isEn ? "Typical hearing for age 24" : "20대 중반 정도의 청력" },
         { hz: 17000, age: isEn ? "Under 20s" : "20대 이하", desc: isEn ? "Typical hearing for teenagers/young adults" : "갓 성인이 된 청력" },
         { hz: 18000, age: isEn ? "Teenagers" : "10대 이하", desc: isEn ? "High-pitched sounds only young ears catch" : "모기 소리도 듣는 틴에이저 청력" },
-        { hz: 19000, age: isEn ? "Alien?" : "외계인?", desc: isEn ? "Superhuman hearing (or you're a bat)" : "초인적인 청력 (혹은 박쥐)" }
+        { hz: 19000, age: isEn ? "Alien?" : "초인급", desc: isEn ? "Superhuman hearing (or you're a bat)" : "초인적인 청력 (혹은 박쥐)" }
     ];
 
     const stopSound = () => {
-        if (oscillatorRef.current) {
-            oscillatorRef.current.stop();
-            oscillatorRef.current.disconnect();
-        }
-        if (gainNodeRef.current) {
-            gainNodeRef.current.disconnect();
-        }
-        if (audioContextRef.current) {
-            audioContextRef.current.close();
+        const ctx = audioContextRef.current;
+        const gain = gainNodeRef.current;
+        if (ctx && gain) {
+            // Fade out: cutting the tone makes a click that can be mistaken for hearing it.
+            gain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+            oscillatorRef.current?.stop(ctx.currentTime + 0.1);
+            setTimeout(() => ctx.close(), 200);
         }
 
         oscillatorRef.current = null;
@@ -69,7 +68,8 @@ const HearingTest = () => {
         osc.frequency.setValueAtTime(hz, ctx.currentTime);
 
         // Volume control - limiting for safety
-        gain.gain.setValueAtTime(volume / 100 * 0.05, ctx.currentTime); 
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(volume / 100 * 0.05, ctx.currentTime + 0.05);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -88,39 +88,15 @@ const HearingTest = () => {
         }
     };
 
-    const getResult = () => {
-        if (maxFreqHeard === 0) return { title: isEn ? "Initial Analysis" : "테스트 시작 전", desc: isEn ? "Click the play buttons to test your ears." : "버튼을 눌러 테스트를 진행해주세요." };
-        const result = frequencies.find(f => f.hz === maxFreqHeard);
-        return {
-            title: isEn ? `Ear Age: ${result.age}` : `당신의 귀 나이는: ${result.age}`,
-            desc: isEn ? `You can hear up to ${result.hz}Hz. ${result.desc}` : `최대 ${result.hz}Hz까지 들을 수 있습니다. ${result.desc}`
-        };
-    };
-
-    const shareResult = () => {
-        const result = getResult();
-        const text = isEn 
-            ? `My ear age result: ${result.age} (${maxFreqHeard}Hz successful) | Tool Hive` 
-            : `${result.title} (${maxFreqHeard}Hz 성공) - 유틸리티 허브`;
-        if (navigator.share) {
-            navigator.share({
-                title: isEn ? 'Hearing Age Test' : '청력 나이 테스트',
-                text: text,
-                url: window.location.href,
-            });
-        } else {
-            alert(isEn ? 'Link copied to clipboard!' : '링크가 복사되었습니다!');
-            navigator.clipboard.writeText(window.location.href);
-        }
-    };
-
     const toolFaqs = isEn ? [
         { q: "Is this hearing test accurate?", a: "This test measures your audible frequency range (Hz). While it provides a good estimate, hardware quality (speakers/headphones) can affect results." },
         { q: "I can't hear anything.", a: "Check your device volume. Also, as we age, the hair cells in our inner ear degrade, making high-pitched sounds impossible to hear." },
         { q: "What is the frequency of a mosquito?", a: "Mosquito buzz is typically around 17,000Hz to 18,000Hz, which is why teenagers are often more annoyed by them than adults." }
     ] : [
         { q: "청력 나이 테스트는 정확한가요?", a: "주파수(Hz)에 따른 가청 범위를 확인하는 원리입니다. 다만 스마트폰 기기나 이어폰의 성능에 따라 정확도가 달라질 수 있습니다." },
-        { q: "아무 소리도 들리지 않아요.", a: "볼륨이 작거나 스피커 성능 한계일 수 있습니다. 혹은 실제 청력이 해당 고주파를 듣지 못하는 단계일 수 있습니다." }
+        { q: "아무 소리도 들리지 않아요.", a: "볼륨이 작거나 스피커 성능 한계일 수 있습니다. 혹은 실제 청력이 해당 고주파를 듣지 못하는 단계일 수 있습니다." },
+        { q: "17000Hz 소리가 안 들리면 귀가 나쁜 건가요?", a: "꼭 그렇지는 않습니다. 높은 소리는 나이가 들수록 누구나 먼저 안 들리게 되고, 일상 대화는 이보다 훨씬 낮은 소리입니다. 다만 대화가 잘 안 들리거나 한쪽 귀만 갑자기 안 들리면 이비인후과 진료를 받으세요." },
+        { q: "스피커로는 안 들리는데 이어폰으로는 들려요.", a: "휴대폰 스피커나 일부 블루투스 이어폰은 아주 높은 소리를 작게 내거나 내지 못합니다. 유선 이어폰으로 다시 들어 보면 더 정확합니다." }
     ];
 
     const toolSteps = isEn ? [
@@ -172,7 +148,34 @@ const HearingTest = () => {
                 </div>
             </div>
 
-            <div className="max-w-2xl mx-auto bg-white dark:bg-slate-800 rounded-[3rem] shadow-2xl overflow-hidden p-10 border-4 border-slate-100 dark:border-slate-700 transition-all">
+            <section aria-labelledby="hz17000" className="max-w-2xl mx-auto mb-8 rounded-3xl bg-indigo-700 text-white p-6 sm:p-8">
+                <h2 id="hz17000" className="text-2xl sm:text-3xl font-extrabold break-keep">
+                    {isEn ? 'Can you hear 17,000Hz?' : '17000Hz 소리, 들리나요?'}
+                </h2>
+                <p className="mt-2 text-indigo-100 break-keep">
+                    {isEn ? 'A very high tone that mostly people in their twenties or younger can hear.' : '주로 20대 이하가 들을 수 있다고 알려진 아주 높은 소리예요.'}
+                </p>
+                <div className="mt-5 flex flex-col sm:flex-row gap-3">
+                    <button
+                        onClick={() => (currentFreq === 17000 ? stopSound() : startSound(17000))}
+                        className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 px-5 py-4 text-lg font-extrabold"
+                    >
+                        {currentFreq === 17000 ? <Square fill="currentColor" className="w-5 h-5" /> : <Play fill="currentColor" className="w-5 h-5" />}
+                        {currentFreq === 17000 ? (isEn ? 'Stop' : '멈추기') : (isEn ? 'Play 17,000Hz' : '17000Hz 듣기')}
+                    </button>
+                    <button
+                        onClick={() => handleHear(17000)}
+                        className="flex-1 rounded-xl border-2 border-white/60 hover:bg-indigo-600 px-5 py-4 text-lg font-bold"
+                    >
+                        {isEn ? 'I hear it' : '들려요'}
+                    </button>
+                </div>
+                <p className="mt-4 text-sm text-indigo-100 break-keep">
+                    {isEn ? 'Not hearing it? Start from the lower sounds below.' : '안 들린다면 아래에서 낮은 소리부터 차례로 들어 보세요.'}
+                </p>
+            </section>
+
+            <div className="max-w-2xl mx-auto bg-white dark:bg-slate-800 rounded-3xl sm:rounded-[3rem] shadow-2xl overflow-hidden p-4 sm:p-10 border-4 border-slate-100 dark:border-slate-700 transition-all">
                 {/* Volume HUD */}
                 <div className="mb-10 p-6 bg-slate-50 dark:bg-slate-900/50 rounded-3xl flex items-center gap-6">
                     <Volume2 className="text-slate-400" />
@@ -194,19 +197,20 @@ const HearingTest = () => {
 
                 <div className="space-y-4">
                     {frequencies.map((item) => (
-                        <div key={item.hz} className={`flex items-center justify-between p-5 rounded-[2rem] transition-all group ${currentFreq === item.hz ? 'bg-indigo-50 dark:bg-indigo-900/20 ring-2 ring-indigo-500' : 'bg-slate-50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 border-2 border-transparent hover:border-indigo-200'}`}>
-                            <div className="flex-1">
-                                <div className="flex items-center gap-3">
+                        <div key={item.hz} className={`flex items-center justify-between gap-3 p-4 sm:p-5 rounded-3xl sm:rounded-[2rem] transition-all group ${currentFreq === item.hz ? 'bg-indigo-50 dark:bg-indigo-900/20 ring-2 ring-indigo-500' : 'bg-slate-50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 border-2 border-transparent hover:border-indigo-200'}`}>
+                            <div className="flex-1 min-w-0 break-keep">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <span className="font-black text-xl text-slate-800 dark:text-white italic uppercase tracking-tight">{item.age}</span>
                                     <span className="text-[10px] px-3 py-1 bg-indigo-500 text-white rounded-full font-black italic tracking-widest">{item.hz}HZ</span>
                                 </div>
                                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 italic">{item.desc}</p>
                             </div>
 
-                            <div className="flex items-center gap-4">
+                            <div className="shrink-0 flex items-center gap-2 sm:gap-4">
                                 <button
+                                    aria-label={`${item.hz}Hz ${currentFreq === item.hz ? (isEn ? 'stop' : '정지') : (isEn ? 'play' : '재생')}`}
                                     onClick={() => currentFreq === item.hz ? stopSound() : startSound(item.hz)}
-                                    className={`w-14 h-14 rounded-full flex items-center justify-center transition-all active:scale-95 shadow-lg ${currentFreq === item.hz
+                                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all active:scale-95 shadow-lg ${currentFreq === item.hz
                                             ? 'bg-rose-500 text-white animate-pulse'
                                             : 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-600'
                                         }`}
@@ -216,9 +220,9 @@ const HearingTest = () => {
 
                                 <button
                                     onClick={() => handleHear(item.hz)}
-                                    className={`px-6 py-4 rounded-2xl text-xs font-black italic uppercase tracking-widest transition-all border-4 ${maxFreqHeard >= item.hz
+                                    className={`px-3 sm:px-6 py-3 sm:py-4 rounded-2xl text-sm sm:text-xs whitespace-nowrap font-black italic uppercase tracking-widest transition-all border-4 ${maxFreqHeard >= item.hz
                                             ? 'bg-green-500 border-green-500 text-white shadow-xl shadow-green-500/20'
-                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:border-green-500 hover:text-green-500 hover:bg-green-50'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-green-500 hover:text-green-500 hover:bg-green-50'
                                         }`}
                                 >
                                     {isEn ? "I Hear It!" : "들림!"}
@@ -228,39 +232,57 @@ const HearingTest = () => {
                     ))}
                 </div>
 
-                {maxFreqHeard > 0 && (
-                    <div className="mt-12 text-center animate-in zoom-in duration-500 bg-gradient-to-br from-indigo-500 to-purple-600 p-10 rounded-[3rem] shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-8 opacity-10">
-                            <Zap size={120} className="text-white" />
-                        </div>
-                        <Ear className="w-16 h-16 text-white/50 mx-auto mb-6" />
-                        <h3 className="text-3xl font-black text-white italic tracking-tighter uppercase mb-2">
-                            {getResult().title}
-                        </h3>
-                        <p className="text-white/80 font-medium italic mb-10 text-lg">
-                            {getResult().desc}
-                        </p>
-
-                        <div className="flex flex-col sm:flex-row gap-4 justify-center relative z-10">
-                            <button
-                                onClick={() => { stopSound(); setMaxFreqHeard(0); }}
-                                className="flex-1 flex items-center justify-center px-8 py-5 bg-white/10 backdrop-blur-md text-white rounded-2xl font-black text-lg border-2 border-white/20 hover:bg-white/20 transition-all active:scale-95 italic uppercase"
-                            >
-                                <RefreshCw className="w-5 h-5 mr-3" />
-                                {isEn ? 'RECALIBRATE' : '리셋'}
-                            </button>
-                            <button
-                                onClick={shareResult}
-                                className="flex-1 flex items-center justify-center px-8 py-5 bg-white text-indigo-600 rounded-2xl font-black text-lg hover:scale-105 transition-all shadow-xl active:scale-95 italic uppercase"
-                            >
-                                <Share2 className="w-5 h-5 mr-3" />
-                                {isEn ? 'BROADCAST' : '결과 공유'}
-                            </button>
-                        </div>
-                    </div>
-                )}
             </div>
-        
+
+            {maxFreqHeard > 0 && (
+                <div className="mt-10 space-y-4">
+                    <AbilityResult
+                        id="hearing-test"
+                        value={maxFreqHeard}
+                        settleMs={2500}
+                        note={isEn
+                            ? 'If you can hear a higher sound, press its button and the result updates.'
+                            : '더 높은 소리도 들리면 그 버튼을 눌러 보세요. 결과가 바로 바뀝니다.'}
+                    />
+                    <button
+                        onClick={() => { stopSound(); setMaxFreqHeard(0); }}
+                        className="mx-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border text-foreground font-bold hover:bg-accent transition-colors"
+                    >
+                        <RefreshCw className="w-5 h-5" />
+                        {isEn ? 'Start over' : '처음부터 다시'}
+                    </button>
+                </div>
+            )}
+
+            <section className="max-w-2xl mx-auto mt-16" aria-labelledby="hz-table">
+                <h2 id="hz-table" className="text-2xl font-extrabold text-foreground break-keep">
+                    {isEn ? 'Frequency and age chart' : '주파수별 청력 나이표'}
+                </h2>
+                <p className="mt-2 text-muted-foreground break-keep">
+                    {isEn
+                        ? 'The higher the tone, the earlier in life it tends to disappear. These are rough guides used by this test, not medical limits.'
+                        : '높은 소리일수록 나이가 들면서 먼저 안 들리게 됩니다. 아래는 이 테스트가 쓰는 대략적인 기준이며 의학적 진단 기준은 아닙니다.'}
+                </p>
+                <table className="mt-5 w-full text-left text-foreground">
+                    <thead>
+                        <tr className="border-b-2 border-border">
+                            <th className="py-3 pr-3">{isEn ? 'Frequency' : '주파수'}</th>
+                            <th className="py-3 pr-3">{isEn ? 'Usually heard by' : '주로 들리는 나이'}</th>
+                            <th className="py-3">{isEn ? 'Note' : '설명'}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {frequencies.map((item) => (
+                            <tr key={item.hz} className={`border-b border-border ${item.hz === 17000 ? 'font-bold' : ''}`}>
+                                <td className="py-3 pr-3 whitespace-nowrap">{item.hz}Hz</td>
+                                <td className="py-3 pr-3 break-keep">{item.age}</td>
+                                <td className="py-3 break-keep">{item.desc}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </section>
+
             <div className="mt-20">
                 <ToolGuide
                     title={isEn ? "The Auditory Spectrum" : "청력 나이 테스트 안내"}

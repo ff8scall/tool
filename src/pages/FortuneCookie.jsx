@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Share2, RefreshCw, Cookie, Sparkles } from 'lucide-react';
+import { Check, Copy, Share2, RefreshCw, Sparkles } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
+import { allFortunes, fortuneThemes } from '../data/fortunePhrases';
+import { track } from '../utils/track';
 
 const FortuneCookie = () => {
     const { lang, t } = useLanguage();
@@ -11,28 +13,17 @@ const FortuneCookie = () => {
     const [fortune, setFortune] = useState(null);
     const [animationState, setAnimationState] = useState('idle'); // idle, cracking, revealed
 
-    const fortunes = [
-        "오늘은 당신의 날입니다! 원하는 모든 것이 이루어질 거예요.",
-        "뜻밖의 행운이 당신을 찾아오고 있습니다. 기대하세요!",
-        "작은 노력이 큰 결실을 맺게 될 것입니다. 포기하지 마세요.",
-        "당신의 미소가 누군가에게는 큰 힘이 됩니다.",
-        "오늘은 조금 과감한 도전을 해봐도 좋은 날입니다.",
-        "지나가 버린 일에 미련을 두지 마세요. 더 좋은 것이 오고 있습니다.",
-        "당신을 응원하는 사람이 생각보다 가까이에 있습니다.",
-        "잠시 휴식을 취하세요. 충전의 시간이 필요합니다.",
-        "생각지도 못한 곳에서 좋은 소식을 듣게 될 것입니다.",
-        "당신의 직감을 믿으세요. 오늘은 당신의 선택이 정답입니다.",
-        "행복은 멀리 있지 않습니다. 바로 당신의 마음속에 있습니다.",
-        "어려움이 있어도 곧 해결될 것입니다. 힘내세요!",
-        "새로운 만남이 당신의 인생에 긍정적인 변화를 가져올 것입니다.",
-        "오늘은 나 자신을 위해 작은 선물을 해보는 건 어떨까요?",
-        "당신의 따뜻한 말 한마디가 누군가의 하루를 바꿀 수 있습니다.",
-        "급할수록 돌아가세요. 여유를 가지면 길이 보입니다.",
-        "당신의 능력은 당신이 생각하는 것보다 훨씬 뛰어납니다.",
-        "오늘 하루는 걱정 근심을 내려놓고 즐기세요!",
-        "사랑이 가득한 하루가 될 것입니다. 마음을 열어두세요.",
-        "당신은 충분히 잘하고 있습니다. 자신감을 가지세요!"
-    ];
+    const [copied, setCopied] = useState('');
+
+    const copy = async (key, text) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopied(key);
+            track('copy_fortune_phrase', { theme: key.split(':')[0] });
+        } catch {
+            setCopied('failed');
+        }
+    };
 
     const handleCrack = () => {
         if (isCracked) return;
@@ -40,7 +31,7 @@ const FortuneCookie = () => {
         setAnimationState('cracking');
 
         setTimeout(() => {
-            const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+            const randomFortune = allFortunes[Math.floor(Math.random() * allFortunes.length)];
             setFortune(randomFortune);
             setIsCracked(true);
             setAnimationState('revealed');
@@ -69,11 +60,19 @@ const FortuneCookie = () => {
     const toolFaqs = [
         {
             "q": "포춘 쿠키 메시지는 매일 바뀌나요?",
-            "a": "네, 수백 개의 긍정적인 명언, 조언, 행운의 문구 중 랜덤으로 하나를 뽑아 보여드립니다."
+            "a": `쿠키를 열 때마다 ${allFortunes.length}개의 문구 중 하나를 무작위로 보여드립니다.`
         },
         {
             "q": "원하는 내용이 안 나오면 다시 뽑아도 되나요?",
             "a": "물론입니다! 기분이 좋아질 때까지 행운의 쿠키를 마음껏 열어보세요."
+        },
+        {
+            "q": "문구 모음을 직접 만드는 포춘쿠키에 써도 되나요?",
+            "a": "네. 문구 모음에서 마음에 드는 문구를 복사해 선물용 쿠키, 카드, 학급 행사, 이벤트 뽑기 종이에 자유롭게 쓰세요."
+        },
+        {
+            "q": "포춘쿠키 종이는 어떤 크기로 만드나요?",
+            "a": "가로 6~7cm, 세로 1.5cm 정도의 띠 모양이면 한 줄 문구가 들어가고 쿠키 안에 접어 넣기 좋습니다. 문구는 20자 안팎이 읽기 편합니다."
         }
     ];
     const toolSteps = [
@@ -125,7 +124,7 @@ const FortuneCookie = () => {
                 )}
 
                 {!isCracked ? (
-                    <div className="text-center animate-fade-in flex flex-col items-center cursor-pointer group" onClick={handleCrack}>
+                    <button type="button" className="text-center animate-fade-in flex flex-col items-center cursor-pointer group" onClick={handleCrack}>
                         <div className={`relative transition-all duration-500 transform ${animationState === 'cracking' ? 'scale-110 shake' : 'group-hover:scale-105'}`}>
                             {/* SVG Cookie Representation */}
                             <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -139,7 +138,7 @@ const FortuneCookie = () => {
                         <p className="mt-8 text-xl font-bold text-gray-500 animate-bounce">
                             쿠키를 터치해서 열어보세요!
                         </p>
-                    </div>
+                    </button>
                 ) : (
                     <div className="text-center w-full animate-scale-in z-10">
                         <div className="mb-8">
@@ -185,7 +184,59 @@ const FortuneCookie = () => {
                     animation: shake 0.5s ease-in-out infinite;
                 }
             `}</style>
-        
+
+            <section className="mt-16" aria-labelledby="phrases">
+                <h2 id="phrases" className="text-3xl font-extrabold text-foreground break-keep">포춘쿠키 문구 모음 {allFortunes.length}개</h2>
+                <p className="mt-3 text-muted-foreground break-keep">
+                    문구를 누르면 복사됩니다. 직접 만드는 포춘쿠키, 선물 카드, 이벤트 뽑기 종이에 써 보세요.
+                </p>
+                <p role="status" className="sr-only">{copied === 'failed' ? '복사하지 못했어요.' : copied ? '복사했어요.' : ''}</p>
+                {copied === 'failed' && <p className="mt-2 font-bold text-rose-600 dark:text-rose-400">복사하지 못했어요. 문구를 길게 눌러 복사해 주세요.</p>}
+
+                <nav aria-label="문구 주제" className="mt-6 flex flex-wrap gap-2">
+                    {fortuneThemes.map((theme) => (
+                        <a key={theme.id} href={`#phrases-${theme.id}`} className="px-4 py-2 rounded-full border border-border bg-card text-foreground font-semibold hover:bg-accent">
+                            {theme.name}
+                        </a>
+                    ))}
+                </nav>
+
+                {fortuneThemes.map((theme) => (
+                    <div key={theme.id} id={`phrases-${theme.id}`} className="mt-10 scroll-mt-24">
+                        <div className="flex items-center justify-between gap-3">
+                            <h3 className="text-xl font-bold text-foreground">{theme.name} 문구</h3>
+                            <button
+                                type="button"
+                                onClick={() => copy(`${theme.id}:all`, theme.phrases.join('\n'))}
+                                className="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm font-semibold hover:bg-secondary/80"
+                            >
+                                {copied === `${theme.id}:all` ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                                {copied === `${theme.id}:all` ? '복사했어요' : `${theme.phrases.length}개 모두 복사`}
+                            </button>
+                        </div>
+                        <ul className="mt-4 grid sm:grid-cols-2 gap-2">
+                            {theme.phrases.map((phrase, i) => {
+                                const key = `${theme.id}:${i}`;
+                                return (
+                                    <li key={key}>
+                                        <button
+                                            type="button"
+                                            onClick={() => copy(key, phrase)}
+                                            className="w-full h-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-card text-left text-foreground break-keep hover:bg-accent"
+                                        >
+                                            {phrase}
+                                            {copied === key
+                                                ? <Check className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400" />
+                                                : <Copy className="w-4 h-4 shrink-0 text-muted-foreground" />}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </section>
+
             <div className="mt-12">
                 <ToolGuide
                     title="포춘 쿠키 안내"

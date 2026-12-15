@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { Crosshair, Play, RefreshCw, Target, Clock, Settings, History, Trash2, Share2 } from 'lucide-react';
-import useShareCanvas from '../hooks/useShareCanvas';
+import { Crosshair, Play, RefreshCw, Target, Clock, Settings, History, Trash2, Trophy } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const AimTrainer = () => {
     const { lang } = useLanguage();
@@ -14,13 +14,13 @@ const AimTrainer = () => {
     const [countDown, setCountDown] = useState(3);
     const [targets, setTargets] = useState([]);
     const [score, setScore] = useState(0);
+    const [hits, setHits] = useState(0); // unlike score, never reduced by misses
     const [misses, setMisses] = useState(0);
     const [duration, setDuration] = useState(20); // Default 20s
     const [difficulty, setDifficulty] = useState('normal'); // easy, normal, hard
     const [timeLeft, setTimeLeft] = useState(20);
     const [avgTime, setAvgTime] = useState(0);
     const [history, setHistory] = useState([]);
-    const { shareCanvas } = useShareCanvas();
 
     const containerRef = useRef(null);
     const lastClickTime = useRef(0);
@@ -78,6 +78,7 @@ const AimTrainer = () => {
     const realStartGame = () => {
         setIsPlaying(true);
         setScore(0);
+        setHits(0);
         setMisses(0);
         setTimeLeft(duration);
         setTargets([]);
@@ -105,7 +106,7 @@ const AimTrainer = () => {
             id: Date.now(),
             date: new Date().toLocaleString(),
             score: score,
-            accuracy: score + misses > 0 ? Math.round((score / (score + misses)) * 100) : 0,
+            accuracy,
             avgTime: currentAvgTime,
             difficulty: difficulty,
             duration: duration
@@ -161,6 +162,7 @@ const AimTrainer = () => {
         reactionTimes.current.push(reaction);
         lastClickTime.current = now;
 
+        setHits(prev => prev + 1);
         setScore(prev => prev + 1);
         spawnTarget();
     };
@@ -188,8 +190,8 @@ const AimTrainer = () => {
         }
     };
 
-    const accuracy = score + misses > 0
-        ? Math.round((score / (score + misses)) * 100)
+    const accuracy = hits + misses > 0
+        ? Math.round((hits / (hits + misses)) * 100)
         : 0;
 
     const getDifficultyLabel = (diff) => {
@@ -324,8 +326,8 @@ const AimTrainer = () => {
                 {/* Game Area */}
                 <div
                     ref={containerRef}
-                    onMouseDown={handleMiss}
-                    className="relative h-[500px] bg-slate-900 rounded-3xl overflow-hidden cursor-crosshair shadow-inner ring-4 ring-slate-800"
+                    onPointerDown={handleMiss}
+                    className="relative h-[500px] touch-manipulation bg-slate-900 rounded-3xl overflow-hidden cursor-crosshair shadow-inner ring-4 ring-slate-800"
                 >
                     {!isPlaying && !isFinished && !isCountingDown && score === 0 && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/40 backdrop-blur-sm z-10 transition-all">
@@ -374,13 +376,6 @@ const AimTrainer = () => {
                                     <RefreshCw className="w-6 h-6" />
                                     {isEn ? 'Try Again' : '다시 도전'}
                                 </button>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); shareCanvas(containerRef.current, 'Aim Trainer', score); }}
-                                    className="flex-1 bg-slate-700 px-8 py-4 rounded-2xl font-black text-lg hover:bg-slate-600 transition-all flex items-center justify-center gap-2 shadow-lg"
-                                >
-                                    <Share2 className="w-6 h-6" /> 
-                                    {isEn ? 'Share' : '공유하기'}
-                                </button>
                             </div>
                         </div>
                     )}
@@ -388,7 +383,7 @@ const AimTrainer = () => {
                     {isPlaying && targets.map(target => (
                         <div
                             key={target.id}
-                            onMouseDown={(e) => handleTargetClick(e, target.id)}
+                            onPointerDown={(e) => handleTargetClick(e, target.id)}
                             className="absolute rounded-full bg-red-600 border-[6px] border-white shadow-2xl flex items-center justify-center cursor-pointer group active:scale-90 transition-transform"
                             style={{
                                 left: target.x,
@@ -403,6 +398,15 @@ const AimTrainer = () => {
                         </div>
                     ))}
                 </div>
+
+                {isFinished && (
+                    <AbilityResult
+                        id="aim-trainer"
+                        value={Math.round((score / duration) * 20)}
+                        counts={difficulty !== 'easy'}
+                        note={difficulty !== 'easy' ? '' : (isEn ? 'Easy mode does not go on your ability card.' : '쉬움 난이도 기록은 내 능력치에 들어가지 않아요.')}
+                    />
+                )}
 
                 {/* History Section */}
                 {history.length > 0 && (

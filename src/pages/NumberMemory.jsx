@@ -3,6 +3,7 @@ import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { Brain, Play, ArrowRight, RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const NumberMemory = () => {
     const { lang, t } = useLanguage();
@@ -14,6 +15,9 @@ const NumberMemory = () => {
     const [timeLeft, setTimeLeft] = useState(0);
 
     const inputRef = useRef(null);
+    const timerRef = useRef(null);
+
+    useEffect(() => () => clearInterval(timerRef.current), []);
 
     const generateNumber = (length) => {
         let result = '';
@@ -38,13 +42,14 @@ const NumberMemory = () => {
         setTimeLeft(showTime / 1000);
 
         const startTime = Date.now();
-        const interval = setInterval(() => {
+        clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
             const elapsed = Date.now() - startTime;
             const remaining = Math.max(0, showTime - elapsed);
             setTimeLeft(remaining / 1000);
 
             if (remaining === 0) {
-                clearInterval(interval);
+                clearInterval(timerRef.current);
                 setGameState('input');
                 setTimeout(() => inputRef.current?.focus(), 100);
             }
@@ -53,6 +58,7 @@ const NumberMemory = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (!userInput) return;
         if (userInput === number) {
             setGameState('result');
         } else {
@@ -192,7 +198,7 @@ const NumberMemory = () => {
                         </div>
 
                         <div className="text-2xl font-black uppercase tracking-widest">
-                            {isEn ? 'Final Level' : '최종 레벨'}: <span className="text-primary text-4xl italic">{level}</span>
+                            {isEn ? 'Digits remembered' : '기억한 자릿수'}: <span className="text-primary text-4xl italic">{level - 1}</span>
                         </div>
 
                         <button
@@ -205,6 +211,8 @@ const NumberMemory = () => {
                     </div>
                 )}
             </div>
+
+            {gameState === 'gameover' && <AbilityResult id="number-memory" value={level - 1} />}
 
             <div className="bg-slate-100 dark:bg-slate-900/50 p-8 rounded-3xl border border-border shadow-sm">
                 <h3 className="text-lg font-black mb-6 flex items-center gap-3">

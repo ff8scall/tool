@@ -7,12 +7,15 @@
 ## 📦 2. 빌드 및 배포 파이프라인 (`package.json`)
 빌드 시 다음 단계가 순차적으로 실행됩니다:
 1. `vite build`: React 소스 컴파일 및 번들링.
-2. `scripts/generate-sitemap.js`: `src/pages` 목록을 기반으로 `sitemap.xml` 생성.
-3. `scripts/copy-404.js`: SPA 특성상 루트 이외의 경로에서 새로고침 시 404가 발생하는 것을 방지하기 위해 `index.html`을 `404.html`로 복사.
-4. `npm run indexnow`: 생성된 사이트맵의 모든 URL을 검색 엔진(Bing, Naver 등)에 즉시 제출.
+2. `scripts/generate-sitemap.js`: `src/data/tools.js`를 기반으로 `sitemap.xml` 및 `rss.xml` 생성.
+3. `scripts/generate-static-pages.js`: 빌드된 `index.html`을 템플릿으로 사용하여 각 도구별 메타데이터와 시맨틱 HTML(`main`, `article`, `nav`)이 주입된 개별 `index.html` 생성.
+4. `scripts/copy-404.js`: SPA 특성상 루트 이외의 경로에서 새로고침 시 404가 발생하는 것을 방지하기 위해 `index.html`을 `404.html`로 복사.
+5. `npm run indexnow`: 생성된 사이트맵의 모든 URL을 검색 엔진(Bing, Naver 등)에 즉시 제출.
 
 ## 🔍 3. SEO 및 검색 엔진 가시성
-- **Prerendering**: `vite-plugin-prerender`를 통해 주요 페이지를 정적 HTML로 생성하여 크롤러 가독성 향상.
+- **Static Page Generation (SSG)**: 
+  - `vite-plugin-prerender`의 불안정성(Vercel 빌드 시 비활성화 등)을 해결하기 위해 커스텀 SSG 스크립트를 사용합니다.
+  - 검색 엔진 크롤러와 AI 모델(Copilot, Gemini 등)이 자바스크립트 실행 없이도 본문 내용을 파악할 수 있도록 핵심 텍스트를 HTML 소스에 직접 주입합니다.
 - **IndexNow Integration**:
   - **Bing Key**: `bbd0d9a6843c450eb3e9d811a0fd504a`
   - **Naver Key**: `6687659b44b1f1d304f1068df35daec0`

@@ -113,7 +113,7 @@ export const tools = [
     {
         id: 'currency',
         title: '실시간 환율 계산기 | 오늘 달러 엔화 유로 환율 변환',
-        description: '전 세계 주요 통화의 최신 시장 환율을 확인하고 목표 환전 금액을 상세히 분석하세요. 달러(USD), 엔화(JPY), 유로(EUR), 위안(CNY) 등 매일 업데이트되는 실시간 환율 정보를 기반으로 오차 없는 빠르고 정확한 금액 변환을 지원하는 계산기입니다.',
+        description: '전 세계 주요 통화의 최신 시장 환율을 확인하고 목표 환전 금액을 상세히 분석하세요. 달러(USD), 엔화(JPY), 유로(EUR), 위안(CNY) 등 매일 업데이트되는 실시간 환율 정보를 기반으로 빠른 금액 변환을 지원하는 계산기입니다.',
         path: '/currency',
         category: 'unit',
         icon: DollarSign,
@@ -169,8 +169,8 @@ export const tools = [
     // Finance/Life
     {
         id: 'loan',
-        title: '대출 이자 계산기 | 원리금균등, 만기일시 상환',
-        description: '대출 금액, 금리, 기간을 입력하여 매월 납부해야 하는 원리금 균등상환, 원금균등상환, 만기일시상환 방식별 이자와 총 상환 비용을 정확하게 계산하세요. 주담대, 전세자금, 신용대출 상환 계획 수립 시 필수적인 무료 대출이자 계산기입니다.',
+        title: '대출 이자 계산기 | 원리금균등·원금균등 상환 비교',
+        description: '대출 금액, 금리, 기간을 입력하여 매월 납부해야 하는 원리금균등, 원금균등 상환 방식별 이자와 총 상환 비용을 정확하게 계산하세요. 주담대, 전세자금, 신용대출 상환 계획 수립 시 필수적인 무료 대출이자 계산기입니다.',
         path: '/loan',
         category: 'finance',
         icon: Calculator,
@@ -180,8 +180,8 @@ export const tools = [
     },
     {
         id: 'salary',
-        title: '연봉 실수령액 계산기 | 2025년 최신 4대보험 반영',
-        description: '2025년 최신 세율, 4대 사회보험 요율(국민연금, 건강보험, 고용보험), 소득세 및 비과세 한도(식대 등)를 모두 반영하여 나의 실제 월급 실수령액을 간편하게 계산하세요. 이직이나 연봉 협상 시 진짜 가져가는 급여 내역을 1원 단위까지 확인 가능합니다.',
+        title: '연봉 실수령액 계산기 | 2026년 4대보험 요율 반영',
+        description: '2026년 4대보험 요율(국민연금 4.75%, 건강보험 3.595%, 고용보험 0.9%)과 식대 등 비과세 금액을 반영해 세전 연봉에서 매달 통장에 들어오는 금액을 추정합니다. 이직이나 연봉 협상 전에 공제 항목별 금액을 미리 확인해 보세요.',
         path: '/salary-calculator',
         category: 'finance',
         icon: DollarSign,
@@ -202,8 +202,8 @@ export const tools = [
     },
     {
         id: 'minimum-wage',
-        title: '최저임금 계산기 | 2025년 주휴수당 포함 월급 계산',
-        description: '2025년 최저임금(10,030원)을 기준으로 나의 시급이 법적 기준을 충족하는지 바로 확인하세요. 정규 근로시간에 따른 예상 월급과 필수 산정되는 주휴수당까지 한 번에 자동 계산하여 알바나 파트타임 근무 시 꼭 필요한 임금 계산 도구입니다.',
+        title: '최저임금 계산기 | 2026년·2027년 주휴수당 포함 월급',
+        description: '2026년 최저임금 10,320원과 2027년 10,700원을 기준으로 나의 시급이 법적 기준을 충족하는지 바로 확인하세요. 정규 근로시간에 따른 예상 월급과 필수 산정되는 주휴수당까지 한 번에 자동 계산하여 알바나 파트타임 근무 시 꼭 필요한 임금 계산 도구입니다.',
         path: '/minimum-wage-calculator',
         category: 'finance',
         icon: Coins,
@@ -770,6 +770,17 @@ export const tools = [
 
     // Mini Games
     {
+        id: 'ability-test',
+        title: '능력 테스트 모음',
+        description: '청력, 기억력, 반응속도, 음감 등 10가지 테스트로 내 능력치를 확인하세요.',
+        path: '/ability-test',
+        category: 'games',
+        icon: Trophy,
+        color: 'bg-indigo-600',
+        translated: true,
+        keywords: ['능력테스트', '능력치', '두뇌테스트', 'ability']
+    },
+    {
         id: 'reaction-test',
         title: '반응속도 테스트',
         description: '당신의 순발력은 얼마나 빠른가요? 화면 색상이 변하는 순간을 포착하여 밀리초(ms) 단위의 반응 속도를 정밀하게 측정하고 기록을 남기세요.',
@@ -1279,7 +1290,6 @@ export const tools = [
         category: 'fun',
         icon: Dog,
         color: 'bg-orange-600',
-        translated: true,
         keywords: ['동물상', '강아지상', '고양이상']
     },
     {

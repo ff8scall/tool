@@ -7,9 +7,9 @@ const ShareButtons = ({ title, description, url }) => {
     const { lang } = useLanguage();
     const isEn = lang === 'en';
 
-    // Use current page URL if not provided
-    const shareUrl = url || window.location.href;
-    const shareTitle = title || document.title;
+    // Read when a button is pressed: the page is also rendered at build time without a browser
+    const getShareUrl = () => url || window.location.href;
+    const getShareTitle = () => title || document.title;
     const shareDescription = description || '';
 
     // Web Share API (Mobile/Supported Browsers)
@@ -17,9 +17,9 @@ const ShareButtons = ({ title, description, url }) => {
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: shareTitle,
+                    title: getShareTitle(),
                     text: shareDescription,
-                    url: shareUrl,
+                    url: getShareUrl(),
                 });
             } catch (err) {
                 console.log('Share canceled or failed:', err);
@@ -32,20 +32,20 @@ const ShareButtons = ({ title, description, url }) => {
 
     // Facebook Share
     const handleFacebookShare = () => {
-        const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+        const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getShareUrl())}`;
         window.open(facebookUrl, '_blank', 'width=600,height=400');
     };
 
     // Twitter Share
     const handleTwitterShare = () => {
-        const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`;
+        const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(getShareUrl())}&text=${encodeURIComponent(getShareTitle())}`;
         window.open(twitterUrl, '_blank', 'width=600,height=400');
     };
 
     // Copy Link
     const handleCopyLink = async () => {
         try {
-            await navigator.clipboard.writeText(shareUrl);
+            await navigator.clipboard.writeText(getShareUrl());
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {

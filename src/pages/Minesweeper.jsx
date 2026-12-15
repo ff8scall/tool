@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { Bomb, Flag, RefreshCw, Trophy, AlertTriangle, Share2 } from 'lucide-react';
+import { Bomb, Flag, RefreshCw, Trophy, AlertTriangle, Share2, RotateCcw } from 'lucide-react';
 import useShareCanvas from '../hooks/useShareCanvas';
 import { useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';

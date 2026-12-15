@@ -159,7 +159,7 @@ const IfIAmGod = () => {
                                     </h3>
                                 </div>
                                 <p className="text-xl md:text-3xl font-bold text-slate-500 italic max-w-2xl mx-auto leading-tight">
-                                    {currentJob ? "" : currentGod.title}
+                                    {currentGod.title}
                                 </p>
                             </div>
 

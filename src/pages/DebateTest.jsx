@@ -119,7 +119,7 @@ const DebateTest = () => {
         "6가지의 대표적인 연애 논쟁 상황(깻잎, 새우깡, 패딩 등)을 확인합니다.",
         "각 상황에서 나는 어떻게 반응할지, 허용 가능한 선인지 솔직하게 선택합니다.",
         "나의 선택을 바탕으로 분석된 나의 '유교력(보수성)' 등급을 확인합니다.",
-        "다른 사람들의 평균 선택 데이터(다수파/소수파)와 나의 의견을 비교해봅니다."
+        "예시로 정한 다수파·소수파 비율과 나의 의견을 비교해봅니다."
     ];
 
     const debateTips = [
@@ -213,7 +213,7 @@ const DebateTest = () => {
                     </div>
 
                     <div className="bg-gray-100 dark:bg-gray-700 p-6 rounded-2xl mb-8 text-left">
-                        <h3 className="font-bold text-gray-700 dark:text-white mb-4 border-b pb-2 border-gray-300 dark:border-gray-600">📊 다른 사람들은? (평균 데이터)</h3>
+                        <h3 className="font-bold text-gray-700 dark:text-white mb-4 border-b pb-2 border-gray-300 dark:border-gray-600">📊 재미로 보는 다수파·소수파 <span className="block mt-1 text-xs font-normal">실제 설문이 아닌 예시 비율이에요.</span></h3>
                         <div className="space-y-4">
                             {questions.map((q, i) => {
                                 // Find stats
@@ -257,7 +257,7 @@ const DebateTest = () => {
 
             <ToolGuide
                 title="깻잎 논쟁 테스트 안내"
-                intro="연인 사이에서 흔히 일어나는, 하지만 정답은 없는 핫한 연애 논쟁들을 모아봤습니다. 나의 관대한 정도(유교력)를 테스트해보고 다른 사람들의 평균적인 생각과 비교해보세요."
+                intro="연인 사이에서 흔히 일어나는, 하지만 정답은 없는 핫한 연애 논쟁들을 모아봤습니다. 나의 관대한 정도(유교력)를 테스트해보고 재미로 정한 다수파·소수파와도 비교해보세요."
                 steps={debateSteps}
                 tips={debateTips}
                 faqs={debateFaqs}

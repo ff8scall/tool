@@ -1,78 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
-import fs from 'fs'
-import { fileURLToPath } from 'url'
-import { createRequire } from 'module'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-
-const require = createRequire(import.meta.url)
-const vitePrerender = require('vite-plugin-prerender')
-
-// Helper to extract paths from tools.js without importing it
-const getRoutes = () => {
-  try {
-    const toolsContent = fs.readFileSync(path.resolve(__dirname, 'src/data/tools.js'), 'utf-8');
-    const rawRoutes = ['/']; // Add root
-    
-    // Add categories
-    const categoryBlockMatch = toolsContent.match(/export const toolCategories = \{([^}]+)\}/);
-    if (categoryBlockMatch) {
-      const categoryLines = categoryBlockMatch[1].split('\n');
-      for (const line of categoryLines) {
-        const idMatch = line.match(/^\s*(\w+):/);
-        if (idMatch) {
-          rawRoutes.push(`/category/${idMatch[1]}`);
-        }
-      }
-    }
-
-    const matches = toolsContent.matchAll(/path:\s*'([^']+)'/g);
-    for (const match of matches) {
-      const matchedPath = match[1].startsWith('/') ? match[1] : '/' + match[1];
-      rawRoutes.push(matchedPath);
-    }
-
-    const finalRoutes = ['/'];
-    rawRoutes.forEach(route => {
-      if (route === '/') return;
-      const cleanRoute = route.startsWith('/') ? route : '/' + route;
-      finalRoutes.push(cleanRoute); // Root (Korean)
-      finalRoutes.push(`/en${cleanRoute}`); // English
-    });
-
-    return finalRoutes;
-  } catch (e) {
-    console.warn('Failed to read tools.js for prerendering:', e);
-    return ['/', '/ko', '/en'];
-  }
-}
 
 // https://vite.dev/config/
-// Trigger redeploy for MIME type fix
-export default defineConfig({
-  plugins: [
-    react(),
-    // Disable prerender on Vercel to avoid Puppeteer issues
-    ...(process.env.VERCEL ? [] : [
-      vitePrerender({
-        staticDir: path.join(__dirname, 'dist'),
-        routes: getRoutes(),
-        puppeteer: {
-          headless: true,
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
-        },
-        minify: {
-          collapseBooleanAttributes: true,
-          collapseWhitespace: true,
-          decodeEntities: true,
-          keepClosingSlash: true,
-          sortAttributes: true,
-        },
-      })
-    ]),
-  ],
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react()],
   base: '/',
-})
+  build: {
+    // scripts/prerender.js uses the manifest to preload each page's chunk
+    manifest: !isSsrBuild,
+    copyPublicDir: !isSsrBuild,
+  },
+  // Bundle dependencies into the prerender build so CommonJS/ESM mixes resolve
+  ssr: { noExternal: true },
+}))

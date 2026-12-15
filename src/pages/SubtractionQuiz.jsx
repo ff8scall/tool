@@ -155,8 +155,8 @@ const SubtractionQuiz = () => {
     return (
         <div className="max-w-md mx-auto px-4 py-8">
             <SEO
-                title={t('tools.simple-math.title')}
-                description={t('tools.simple-math.description')}
+                title={isEn ? "Online Subtraction Quiz - Mental Math Trainer" : "간단 뺄셈 퀴즈 | 암산 능력 향상 테스트"}
+                description={isEn ? "Practice subtraction with timed questions and choose the difficulty that suits you." : "난이도를 골라 제한 시간 안에 뺄셈 문제를 풀어 보세요. 정답 수와 기록으로 암산 실력을 확인할 수 있습니다."}
                 keywords={isEn ? "subtraction quiz, math game, mental math, brain training, learn subtraction" : "뺄셈퀴즈, 암산게임, 초등수학, 두뇌트레이닝, 수학퀴즈"}
                 faqs={toolFaqs}
                 steps={toolSteps}
@@ -341,7 +341,7 @@ const SubtractionQuiz = () => {
                             </div>
 
                             <div className="text-8xl font-black text-rose-500 italic tracking-tighter drop-shadow-lg p-8 bg-muted/30 rounded-[3rem] w-full border-4 border-border/50">
-                                {score} <span className="text-3xl text-muted font-bold tracking-normal italic">/ {questions.length}</span>
+                                {score} <span className="text-3xl text-muted-foreground font-bold tracking-normal italic">/ {questions.length}</span>
                             </div>
 
                             <button

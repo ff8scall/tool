@@ -1,21 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { Zap, RotateCcw, Trophy } from 'lucide-react';
-import ShareButtons from '../components/ShareButtons';
+import { Zap, Trophy } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const ReactionTest = () => {
     const { lang, t } = useLanguage();
     const isEn = lang === 'en';
     const [gameState, setGameState] = useState('waiting'); // waiting, ready, now, result, too-early
-    const [startTime, setStartTime] = useState(0);
     const [reactionTime, setReactionTime] = useState(null);
     const [bestScore, setBestScore] = useState(() => {
         return parseInt(localStorage.getItem('reaction-best')) || null;
     });
 
     const timeoutRef = useRef(null);
+    const startRef = useRef(0);
 
     const startGame = () => {
         setGameState('ready');
@@ -25,7 +25,9 @@ const ReactionTest = () => {
 
         timeoutRef.current = setTimeout(() => {
             setGameState('now');
-            setStartTime(Date.now());
+            // Count from the frame in which the green screen is actually drawn.
+            requestAnimationFrame(() => { startRef.current = performance.now(); });
+            startRef.current = performance.now();
         }, randomDelay);
     };
 
@@ -36,8 +38,12 @@ const ReactionTest = () => {
             clearTimeout(timeoutRef.current);
             setGameState('too-early');
         } else if (gameState === 'now') {
-            const endTime = Date.now();
-            const time = endTime - startTime;
+            const time = Math.round(performance.now() - startRef.current);
+            // Nobody reacts in under 0.1 s: that press was a guess.
+            if (time < 100) {
+                setGameState('too-early');
+                return;
+            }
             setReactionTime(time);
             setGameState('result');
 
@@ -54,9 +60,9 @@ const ReactionTest = () => {
 
     const getMessage = () => {
         switch (gameState) {
-            case 'waiting': return isEn ? 'Click the screen to start' : '화면을 클릭하여 시작하세요';
-            case 'ready': return isEn ? 'Click when it turns green!' : '초록색이 되면 클릭하세요!';
-            case 'now': return isEn ? 'CLICK!!!' : '클릭!!!';
+            case 'waiting': return isEn ? 'Click the screen to start' : '화면을 눌러 시작하세요';
+            case 'ready': return isEn ? 'Click when it turns green!' : '초록색이 되면 누르세요!';
+            case 'now': return isEn ? 'CLICK!!!' : '지금!!!';
             case 'result': return `${reactionTime}ms`;
             case 'too-early': return isEn ? 'Too early! Try again' : '너무 빨라요! 다시 시도하세요';
             default: return '';
@@ -109,26 +115,27 @@ const ReactionTest = () => {
                 className={`
                     relative w-full aspect-video md:aspect-[2/1] rounded-2xl shadow-xl 
                     flex flex-col items-center justify-center text-white cursor-pointer 
-                    transition-all duration-200 select-none
+                    select-none touch-manipulation
                     ${getBgColor()}
                 `}
-                onMouseDown={handleClick}
-                onTouchStart={(e) => { e.preventDefault(); handleClick(); }}
+                onPointerDown={handleClick}
             >
                 {gameState === 'waiting' && <Zap className="w-16 h-16 mb-4 animate-pulse" />}
                 {gameState === 'ready' && <div className="text-6xl font-bold mb-4">...</div>}
-                {gameState === 'now' && <div className="text-6xl font-bold mb-4">CLICK!</div>}
+                {gameState === 'now' && <div className="text-6xl font-bold mb-4">{isEn ? 'CLICK!' : '누르세요!'}</div>}
                 {gameState === 'result' && <div className="text-6xl font-bold mb-4">{reactionTime}ms</div>}
-                {gameState === 'too-early' && <div className="text-6xl font-bold mb-4">Wait!</div>}
+                {gameState === 'too-early' && <div className="text-6xl font-bold mb-4">{isEn ? 'Wait!' : '잠깐!'}</div>}
 
                 <h2 className="text-3xl md:text-4xl font-bold text-center px-4 drop-shadow-md">
                     {getMessage()}
                 </h2>
 
                 {gameState === 'result' && (
-                    <p className="mt-4 text-lg opacity-90">{isEn ? 'Click to restart' : '클릭하여 다시 시작'}</p>
+                    <p className="mt-4 text-lg opacity-90">{isEn ? 'Click to restart' : '눌러서 다시 시작'}</p>
                 )}
             </div>
+
+            {gameState === 'result' && <AbilityResult id="reaction-test" value={reactionTime} />}
 
             {bestScore && (
                 <div className="flex justify-center">
@@ -143,13 +150,6 @@ const ReactionTest = () => {
                     </div>
                 </div>
             )}
-
-            <div className="mt-8">
-                <ShareButtons
-                    title={isEn ? "Reaction Time Test" : "반응속도 테스트"}
-                    description={isEn ? `My reaction time is ${bestScore ? bestScore + 'ms' : '...'}! Can you beat me?` : `제 반응속도는 ${bestScore ? bestScore + 'ms' : '측정 중'} 입니다! 당신의 순발력은?`}
-                />
-            </div>
 
             <ToolGuide
                 title={isEn ? "How to Test Your Reaction Time" : "반응속도 테스트 가이드"}

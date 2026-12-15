@@ -71,8 +71,8 @@ const BirthGen = () => {
                                 {data.stone.name}
                             </h2>
                         </div>
-                        <div className="px-4 py-2 bg-white/50 dark:bg-black/20 rounded-lg">
-                            <p className="font-medium text-gray-700 dark:text-gray-200">
+                        <div className="px-4 py-2 bg-white/70 rounded-lg">
+                            <p className="font-medium text-gray-800">
                                 "{data.stone.meaning}"
                             </p>
                         </div>

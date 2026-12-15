@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share2, RefreshCw, BookOpen, Scroll, CheckCircle2, XCircle } from 'lucide-react';
+import { Share2, RefreshCw, BookOpen, Scroll, CheckCircle2, XCircle, Star, Trophy } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
@@ -294,7 +294,7 @@ const VocabularyTest = () => {
                         </div>
 
                         <div className="text-9xl font-black text-emerald-600 drop-shadow-lg flex items-baseline justify-center gap-4 italic tracking-tighter">
-                            {score} <span className="text-4xl text-muted font-bold tracking-normal italic">/ {questions.length}</span>
+                            {score} <span className="text-4xl text-muted-foreground font-bold tracking-normal italic">/ {questions.length}</span>
                         </div>
 
                         <div className="bg-card p-10 rounded-[3rem] border-4 border-border shadow-xl transform rotate-1">

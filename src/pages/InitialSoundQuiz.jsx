@@ -268,7 +268,7 @@ const InitialSoundQuiz = () => {
                         </div>
 
                         <div className="text-8xl font-black text-orange-500 drop-shadow-lg flex items-baseline justify-center gap-2">
-                            {score} <span className="text-3xl text-muted font-bold">/ {questions.length * 10}</span>
+                            {score} <span className="text-3xl text-muted-foreground font-bold">/ {questions.length * 10}</span>
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">

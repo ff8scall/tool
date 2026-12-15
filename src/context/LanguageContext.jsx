@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import React, { createContext, useContext } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ko from '../locales/ko.json';
 import en from '../locales/en.json';
+import { hasEnglish, langFromPath, stripLang } from '../utils/localized';
 
 const dictionaries = { ko, en };
 const LanguageContext = createContext();
@@ -10,17 +11,8 @@ export const LanguageProvider = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
     
-    // Default to Korean if path doesn't start with /en/
-    const defaultLang = location.pathname.startsWith('/en') ? 'en' : 'ko';
-    const [lang, setLang] = useState(defaultLang);
-
-    // Sync state if URL changes directly
-    useEffect(() => {
-        const pathLang = location.pathname.startsWith('/en') ? 'en' : 'ko';
-        if (lang !== pathLang) {
-            setLang(pathLang);
-        }
-    }, [location.pathname]);
+    // The URL is the only source of the language: /en/* is English, everything else Korean.
+    const lang = langFromPath(location.pathname);
 
     // Simple translate hook implementation with fallback support
     const t = (key, options = {}) => {
@@ -52,14 +44,13 @@ export const LanguageProvider = ({ children }) => {
     const switchLanguage = (newLang) => {
         if (newLang === lang) return;
         
-        // Strip out current lang prefix
-        let cleanPath = location.pathname.replace(/^\/(?:ko|en)(?=\/|$)/, '');
-        if (!cleanPath.startsWith('/')) cleanPath = '/' + cleanPath;
-
+        const cleanPath = stripLang(location.pathname);
         const search = location.search;
         
         if (newLang === 'en') {
-            navigate(`/en${cleanPath}${search}`, { replace: true });
+            // Tools without an English version fall back to the English home page
+            const target = cleanPath === '/' || !hasEnglish(cleanPath) ? '' : cleanPath;
+            navigate(`/en${target}${search}`, { replace: true });
         } else {
             // Default (Korean) has no prefix
             navigate(`${cleanPath}${search}`, { replace: true });

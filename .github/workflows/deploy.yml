@@ -1,9 +1,8 @@
 name: Deploy to GitHub Pages
 
+# The live site is served by Vercel. Publishing the same pages to github.io as well
+# creates a duplicate copy for search engines, so this only runs by hand.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:

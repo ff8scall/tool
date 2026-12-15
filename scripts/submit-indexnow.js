@@ -1,11 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const sitemapPath = path.resolve(__dirname, '../public/sitemap.xml');
+// Run by hand AFTER a deployment is live: npm run indexnow
+// Submits only pages whose <lastmod> is within the last 7 days (--all sends everything).
 const BASE_URL = process.env.VITE_BASE_URL || 'https://tool.lego-sia.com';
 const ENGINE_KEYS = {
     'api.indexnow.org': 'bbd0d9a6843c450eb3e9d811a0fd504a',
@@ -20,23 +14,20 @@ const ENDPOINTS = [
 async function submitToIndexNow() {
     console.log('Starting IndexNow submission...');
 
-    if (!fs.existsSync(sitemapPath)) {
-        console.error(`Error: sitemap.xml not found at ${sitemapPath}`);
+    const sitemap = await fetch(`${BASE_URL}/sitemap.xml`);
+    if (!sitemap.ok) {
+        console.error(`Error: ${BASE_URL}/sitemap.xml returned ${sitemap.status}`);
         process.exit(1);
     }
-
-    const sitemapContent = fs.readFileSync(sitemapPath, 'utf-8');
-    
-    // Extract logical locations (URLs) from sitemap
-    const urlMatches = sitemapContent.matchAll(/<loc>(https?:\/\/[^<]+)<\/loc>/g);
-    const urlList = [];
-    for (const match of urlMatches) {
-        urlList.push(match[1]);
-    }
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const sendAll = process.argv.includes('--all');
+    const urlList = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>/g)]
+        .filter(([, , lastmod]) => sendAll || lastmod >= since)
+        .map(([, loc]) => loc);
 
     if (urlList.length === 0) {
-        console.error('No URLs found in sitemap.xml');
-        process.exit(1);
+        console.log('Nothing changed recently, nothing to submit.');
+        return;
     }
 
     console.log(`Found ${urlList.length} URLs to submit.`);
@@ -79,7 +70,12 @@ async function submitToIndexNow() {
         }
     }
     
-    console.log('\nIndexNow submission process completed.');
+    console.log(`\n================================================`);
+    console.log(`IndexNow Submission Process Completed.`);
+    console.log(`Total Engines: ${ENDPOINTS.length}`);
+    console.log(`Total URLs: ${urlList.length}`);
+    console.log(`Timestamp: ${new Date().toISOString()}`);
+    console.log(`================================================\n`);
 }
 
 submitToIndexNow();

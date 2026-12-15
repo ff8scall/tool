@@ -86,12 +86,12 @@ const Checklist = () => {
                         onChange={(e) => setNewItem(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && addItem()}
                         placeholder={isEn ? "Enter a new task..." : "새로운 할 일을 입력하세요..."}
-                        className="flex-1 px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="flex-1 min-w-0 px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                     <button
                         onClick={addItem}
                         disabled={!newItem.trim()}
-                        className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all disabled:opacity-50 flex items-center gap-2 font-bold"
+                        className="shrink-0 whitespace-nowrap px-4 sm:px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-all disabled:opacity-50 flex items-center gap-2 font-bold"
                     >
                         <Plus className="w-5 h-5" />
                         {isEn ? 'Add' : '추가'}

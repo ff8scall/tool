@@ -102,7 +102,7 @@ const UuidGenerator = () => {
                             onChange={(e) => setCount(parseInt(e.target.value))}
                             className="w-full h-3 bg-secondary rounded-lg appearance-none cursor-pointer accent-slate-600 dark:accent-slate-400"
                         />
-                        <div className="flex justify-between text-[10px] font-black text-muted-foreground/50 mt-2 px-1">
+                        <div className="flex justify-between text-[10px] font-black text-muted-foreground mt-2 px-1">
                             <span>MIN 1</span>
                             <span>MAX 50</span>
                         </div>

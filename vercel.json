@@ -1,10 +1,562 @@
 {
-    "buildCommand": "npm run build",
-    "outputDirectory": "dist",
-    "rewrites": [
-        {
-            "source": "/((?!assets/|.*\\..*).*)",
-            "destination": "/index.html"
-        }
-    ]
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/ko",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ko/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/temperature",
+      "destination": "/temperature-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/temperature",
+      "destination": "/en/temperature-converter",
+      "permanent": true
+    },
+    {
+      "source": "/temp-conv",
+      "destination": "/temperature-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/temp-conv",
+      "destination": "/en/temperature-converter",
+      "permanent": true
+    },
+    {
+      "source": "/date-calc",
+      "destination": "/date",
+      "permanent": true
+    },
+    {
+      "source": "/en/date-calc",
+      "destination": "/en/date",
+      "permanent": true
+    },
+    {
+      "source": "/dday-calc",
+      "destination": "/date",
+      "permanent": true
+    },
+    {
+      "source": "/en/dday-calc",
+      "destination": "/en/date",
+      "permanent": true
+    },
+    {
+      "source": "/salary-calc",
+      "destination": "/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/salary-calc",
+      "destination": "/en/salary-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/severance-calc",
+      "destination": "/severance-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/severance-calc",
+      "destination": "/en/severance-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/minimum-wage",
+      "destination": "/minimum-wage-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/minimum-wage",
+      "destination": "/en/minimum-wage-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/min-wage-calc",
+      "destination": "/minimum-wage-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/en/min-wage-calc",
+      "destination": "/en/minimum-wage-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/age",
+      "destination": "/age-calc",
+      "permanent": true
+    },
+    {
+      "source": "/en/age",
+      "destination": "/en/age-calc",
+      "permanent": true
+    },
+    {
+      "source": "/age-calculator",
+      "destination": "/age-calc",
+      "permanent": true
+    },
+    {
+      "source": "/en/age-calculator",
+      "destination": "/en/age-calc",
+      "permanent": true
+    },
+    {
+      "source": "/lunch",
+      "destination": "/lunch-recommender",
+      "permanent": true
+    },
+    {
+      "source": "/en/lunch",
+      "destination": "/en/lunch-recommender",
+      "permanent": true
+    },
+    {
+      "source": "/word-counter",
+      "destination": "/word-count",
+      "permanent": true
+    },
+    {
+      "source": "/en/word-counter",
+      "destination": "/en/word-count",
+      "permanent": true
+    },
+    {
+      "source": "/case-converter",
+      "destination": "/string-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/case-converter",
+      "destination": "/en/string-converter",
+      "permanent": true
+    },
+    {
+      "source": "/string-utils",
+      "destination": "/string-converter",
+      "permanent": true
+    },
+    {
+      "source": "/en/string-utils",
+      "destination": "/en/string-converter",
+      "permanent": true
+    },
+    {
+      "source": "/html-formatter",
+      "destination": "/html-view",
+      "permanent": true
+    },
+    {
+      "source": "/en/html-formatter",
+      "destination": "/en/html-view",
+      "permanent": true
+    },
+    {
+      "source": "/code-diff",
+      "destination": "/diff",
+      "permanent": true
+    },
+    {
+      "source": "/en/code-diff",
+      "destination": "/en/diff",
+      "permanent": true
+    },
+    {
+      "source": "/code-compare",
+      "destination": "/diff",
+      "permanent": true
+    },
+    {
+      "source": "/en/code-compare",
+      "destination": "/en/diff",
+      "permanent": true
+    },
+    {
+      "source": "/compare",
+      "destination": "/diff",
+      "permanent": true
+    },
+    {
+      "source": "/en/compare",
+      "destination": "/en/diff",
+      "permanent": true
+    },
+    {
+      "source": "/qr-generator",
+      "destination": "/qr-gen",
+      "permanent": true
+    },
+    {
+      "source": "/en/qr-generator",
+      "destination": "/en/qr-gen",
+      "permanent": true
+    },
+    {
+      "source": "/pomodoro",
+      "destination": "/pomodoro-timer",
+      "permanent": true
+    },
+    {
+      "source": "/en/pomodoro",
+      "destination": "/en/pomodoro-timer",
+      "permanent": true
+    },
+    {
+      "source": "/one-to-fifty",
+      "destination": "/1to50",
+      "permanent": true
+    },
+    {
+      "source": "/en/one-to-fifty",
+      "destination": "/en/1to50",
+      "permanent": true
+    },
+    {
+      "source": "/sudoku-game",
+      "destination": "/sudoku",
+      "permanent": true
+    },
+    {
+      "source": "/en/sudoku-game",
+      "destination": "/en/sudoku",
+      "permanent": true
+    },
+    {
+      "source": "/tower-blocks",
+      "destination": "/tower-stacker",
+      "permanent": true
+    },
+    {
+      "source": "/en/tower-blocks",
+      "destination": "/en/tower-stacker",
+      "permanent": true
+    },
+    {
+      "source": "/mbti-test",
+      "destination": "/mbti",
+      "permanent": true
+    },
+    {
+      "source": "/en/mbti-test",
+      "destination": "/mbti",
+      "permanent": true
+    },
+    {
+      "source": "/compatibility",
+      "destination": "/saju",
+      "permanent": true
+    },
+    {
+      "source": "/en/compatibility",
+      "destination": "/saju",
+      "permanent": true
+    },
+    {
+      "source": "/gunghap",
+      "destination": "/saju",
+      "permanent": true
+    },
+    {
+      "source": "/en/gunghap",
+      "destination": "/saju",
+      "permanent": true
+    },
+    {
+      "source": "/name-past-life",
+      "destination": "/past-life",
+      "permanent": true
+    },
+    {
+      "source": "/en/name-past-life",
+      "destination": "/past-life",
+      "permanent": true
+    },
+    {
+      "source": "/dog-cat-mbti",
+      "destination": "/pet-mbti",
+      "permanent": true
+    },
+    {
+      "source": "/en/dog-cat-mbti",
+      "destination": "/pet-mbti",
+      "permanent": true
+    },
+    {
+      "source": "/mind-age",
+      "destination": "/mental-age",
+      "permanent": true
+    },
+    {
+      "source": "/en/mind-age",
+      "destination": "/en/mental-age",
+      "permanent": true
+    },
+    {
+      "source": "/my-brain",
+      "destination": "/brain-structure",
+      "permanent": true
+    },
+    {
+      "source": "/en/my-brain",
+      "destination": "/en/brain-structure",
+      "permanent": true
+    },
+    {
+      "source": "/past-job",
+      "destination": "/joseon-job",
+      "permanent": true
+    },
+    {
+      "source": "/en/past-job",
+      "destination": "/joseon-job",
+      "permanent": true
+    },
+    {
+      "source": "/god-test",
+      "destination": "/if-i-am-god",
+      "permanent": true
+    },
+    {
+      "source": "/en/god-test",
+      "destination": "/if-i-am-god",
+      "permanent": true
+    },
+    {
+      "source": "/my-color",
+      "destination": "/first-impression-color",
+      "permanent": true
+    },
+    {
+      "source": "/en/my-color",
+      "destination": "/first-impression-color",
+      "permanent": true
+    },
+    {
+      "source": "/color-sensitivity",
+      "destination": "/color-test",
+      "permanent": true
+    },
+    {
+      "source": "/en/color-sensitivity",
+      "destination": "/en/color-test",
+      "permanent": true
+    },
+    {
+      "source": "/en/flashlight",
+      "destination": "/flashlight",
+      "permanent": false
+    },
+    {
+      "source": "/en/youtube-thumbnail",
+      "destination": "/youtube-thumbnail",
+      "permanent": false
+    },
+    {
+      "source": "/en/lotto-sim",
+      "destination": "/lotto-sim",
+      "permanent": false
+    },
+    {
+      "source": "/en/tarot",
+      "destination": "/tarot",
+      "permanent": false
+    },
+    {
+      "source": "/en/blood-type",
+      "destination": "/blood-type",
+      "permanent": false
+    },
+    {
+      "source": "/en/mbti",
+      "destination": "/mbti",
+      "permanent": false
+    },
+    {
+      "source": "/en/saju",
+      "destination": "/saju",
+      "permanent": false
+    },
+    {
+      "source": "/en/zodiac-fortune",
+      "destination": "/zodiac-fortune",
+      "permanent": false
+    },
+    {
+      "source": "/en/horoscope",
+      "destination": "/horoscope",
+      "permanent": false
+    },
+    {
+      "source": "/en/dream-interpretation",
+      "destination": "/dream-interpretation",
+      "permanent": false
+    },
+    {
+      "source": "/en/birth-gen",
+      "destination": "/birth-gen",
+      "permanent": false
+    },
+    {
+      "source": "/en/name-analysis",
+      "destination": "/name-analysis",
+      "permanent": false
+    },
+    {
+      "source": "/en/personal-color",
+      "destination": "/personal-color",
+      "permanent": false
+    },
+    {
+      "source": "/en/past-life",
+      "destination": "/past-life",
+      "permanent": false
+    },
+    {
+      "source": "/en/pet-mbti",
+      "destination": "/pet-mbti",
+      "permanent": false
+    },
+    {
+      "source": "/en/joseon-job",
+      "destination": "/joseon-job",
+      "permanent": false
+    },
+    {
+      "source": "/en/if-i-am-god",
+      "destination": "/if-i-am-god",
+      "permanent": false
+    },
+    {
+      "source": "/en/life-bgm",
+      "destination": "/life-bgm",
+      "permanent": false
+    },
+    {
+      "source": "/en/first-impression-color",
+      "destination": "/first-impression-color",
+      "permanent": false
+    },
+    {
+      "source": "/en/animal-face",
+      "destination": "/animal-face",
+      "permanent": false
+    },
+    {
+      "source": "/en/personal-scent",
+      "destination": "/personal-scent",
+      "permanent": false
+    },
+    {
+      "source": "/en/couple-compatibility",
+      "destination": "/couple-compatibility",
+      "permanent": false
+    },
+    {
+      "source": "/en/hidden-talent",
+      "destination": "/hidden-talent",
+      "permanent": false
+    },
+    {
+      "source": "/en/fortune-cookie",
+      "destination": "/fortune-cookie",
+      "permanent": false
+    },
+    {
+      "source": "/en/smile-dating-test",
+      "destination": "/smile-dating-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/dating-test",
+      "destination": "/dating-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/stress-test",
+      "destination": "/stress-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/eq-test",
+      "destination": "/eq-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/smartphone-addiction",
+      "destination": "/smartphone-addiction",
+      "permanent": false
+    },
+    {
+      "source": "/en/debate-test",
+      "destination": "/debate-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/idol-test",
+      "destination": "/idol-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/resilience-test",
+      "destination": "/resilience-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/initial-sound-quiz",
+      "destination": "/initial-sound-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/food-quiz",
+      "destination": "/food-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/association-quiz",
+      "destination": "/association-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/spelling-quiz",
+      "destination": "/spelling-quiz",
+      "permanent": false
+    },
+    {
+      "source": "/en/vocabulary-test",
+      "destination": "/vocabulary-test",
+      "permanent": false
+    },
+    {
+      "source": "/en/simple-addition",
+      "destination": "/simple-addition",
+      "permanent": false
+    },
+    {
+      "source": "/en/simple-subtraction",
+      "destination": "/simple-subtraction",
+      "permanent": false
+    },
+    {
+      "source": "/en/simple-multiplication",
+      "destination": "/simple-multiplication",
+      "permanent": false
+    }
+  ]
 }

@@ -176,7 +176,7 @@ const FoodQuiz = () => {
                                 </li>
                                 <li className="flex justify-between items-center text-rose-700/80 dark:text-rose-400/80 font-bold">
                                     <span>{isEn ? 'Level 3 Hint' : '3단계 힌트 정답'}</span>
-                                    <span className="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-black">+1 {isEn ? 'PTS' : '점'}</span>
+                                    <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded-full text-sm font-black">+1 {isEn ? 'PTS' : '점'}</span>
                                 </li>
                             </ul>
                         </div>
@@ -335,7 +335,7 @@ const FoodQuiz = () => {
                         </div>
 
                         <div className="text-9xl font-black text-red-500 drop-shadow-lg flex items-baseline justify-center gap-4 italic">
-                            {score} <span className="text-4xl text-muted font-bold tracking-tight">/ {questions.length * 3}</span>
+                            {score} <span className="text-4xl text-muted-foreground font-bold tracking-tight">/ {questions.length * 3}</span>
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-6 justify-center">

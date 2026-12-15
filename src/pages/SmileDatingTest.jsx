@@ -223,11 +223,10 @@ const SmileDatingTest = () => {
                     </p>
                     <button
                         onClick={() => setStep('test')}
-                        className="w-full py-4 bg-yellow-400 hover:bg-yellow-500 text-white text-xl font-bold rounded-2xl shadow-lg transition-transform hover:scale-105"
+                        className="w-full py-4 bg-yellow-400 hover:bg-yellow-500 text-slate-900 text-xl font-bold rounded-2xl shadow-lg transition-transform hover:scale-105"
                     >
                         테스트 시작하기
                     </button>
-                    <p className="mt-4 text-sm text-gray-400">참여자 수: 1,234,567명</p>
                 </div>
             )}
 
@@ -305,7 +304,7 @@ const SmileDatingTest = () => {
                         </button>
                         <button
                             onClick={shareResult}
-                            className="flex-1 py-4 bg-yellow-400 hover:bg-yellow-500 text-white rounded-2xl font-bold shadow-lg shadow-yellow-400/30 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-1"
+                            className="flex-1 py-4 bg-yellow-400 hover:bg-yellow-500 text-slate-900 rounded-2xl font-bold shadow-lg shadow-yellow-400/30 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-1"
                         >
                             <Share2 className="w-5 h-5" />
                             공유하기

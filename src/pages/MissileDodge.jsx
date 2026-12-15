@@ -211,7 +211,7 @@ const MissileDodge = () => {
     ];
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-slate-900 p-4">
+        <div className="dark text-foreground flex flex-col items-center justify-center min-h-screen bg-slate-900 p-4">
             <SEO
                 title={t('tools.missile-dodge.title')}
                 description={t('tools.missile-dodge.description')}
@@ -240,13 +240,13 @@ const MissileDodge = () => {
                 <div
                     ref={containerRef}
                     className="relative bg-black rounded-3xl overflow-hidden shadow-2xl border-2 border-slate-700 mx-auto"
-                    style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}
+                    style={{ maxWidth: CANVAS_WIDTH, aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}` }}
                 >
                     <canvas
                         ref={canvasRef}
                         width={CANVAS_WIDTH}
                         height={CANVAS_HEIGHT}
-                        className="block bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950"
+                        className="block w-full h-full bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950"
                     />
 
                     {/* Dashboard */}
@@ -316,7 +316,7 @@ const MissileDodge = () => {
                         onTouchEnd={() => setMoveDir(0)}
                         className="bg-slate-900 border-2 border-slate-700/50 hover:bg-slate-800 p-6 rounded-[2rem] text-center transition-all active:scale-95 active:bg-blue-500/10 active:border-blue-500/50 group"
                     >
-                        <div className="text-blue-500/40 font-black uppercase tracking-widest text-[10px] mb-2 group-active:text-blue-400">{isEn ? 'Port' : '좌현'}</div>
+                        <div className="text-blue-300 font-black uppercase tracking-widest text-[10px] mb-2 group-active:text-blue-400">{isEn ? 'Port' : '좌현'}</div>
                         <div className="text-white font-black text-2xl">←</div>
                     </button>
                     <button 
@@ -327,7 +327,7 @@ const MissileDodge = () => {
                         onTouchEnd={() => setMoveDir(0)}
                         className="bg-slate-900 border-2 border-slate-700/50 hover:bg-slate-800 p-6 rounded-[2rem] text-center transition-all active:scale-95 active:bg-blue-500/10 active:border-blue-500/50 group"
                     >
-                        <div className="text-blue-500/40 font-black uppercase tracking-widest text-[10px] mb-2 group-active:text-blue-400">{isEn ? 'Starboard' : '우현'}</div>
+                        <div className="text-blue-300 font-black uppercase tracking-widest text-[10px] mb-2 group-active:text-blue-400">{isEn ? 'Starboard' : '우현'}</div>
                         <div className="text-white font-black text-2xl">→</div>
                     </button>
                 </div>

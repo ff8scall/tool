@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share2, RefreshCw, PenTool, CheckCircle2, XCircle } from 'lucide-react';
+import { Share2, RefreshCw, PenTool, CheckCircle2, XCircle, Trophy } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
@@ -251,7 +251,7 @@ const SpellingQuiz = () => {
                         <div className="space-y-2">
                             <span className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground">{isEn ? 'G Grade' : '최종 국어 성적'}</span>
                             <div className="text-8xl font-black text-primary italic tracking-tighter">
-                                {score} <span className="text-3xl text-muted font-bold tracking-normal">/ {quizData.length}</span>
+                                {score} <span className="text-3xl text-muted-foreground font-bold tracking-normal">/ {quizData.length}</span>
                             </div>
                         </div>
 

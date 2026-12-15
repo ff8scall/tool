@@ -228,7 +228,7 @@ const MorseCode = () => {
                         </button>
                     </div>
                     <div className="w-full h-64 p-6 overflow-auto font-mono text-xl leading-[1.8] text-foreground/80 break-words whitespace-pre-wrap select-all font-black">
-                        {output || <span className="text-muted-foreground/30 font-normal italic text-sm">{isEn ? 'Translation will appear here...' : '이곳에 결과가 실시간으로 표시됩니다.'}</span>}
+                        {output || <span className="text-muted-foreground font-normal italic text-sm">{isEn ? 'Translation will appear here...' : '이곳에 결과가 실시간으로 표시됩니다.'}</span>}
                     </div>
                 </div>
             </div>

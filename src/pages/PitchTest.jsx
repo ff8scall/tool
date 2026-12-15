@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Share2, RefreshCw, Music, Play, Volume2, Trophy, Zap } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
+import { RefreshCw, Music, Play, Volume2, Trophy, Zap } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const PitchTest = () => {
     const { lang } = useLanguage();
@@ -12,7 +13,18 @@ const PitchTest = () => {
     const [score, setScore] = useState(0);
     const [round, setRound] = useState(1);
     const [feedback, setFeedback] = useState(null); // 'correct', 'wrong'
+    const [mode, setMode] = useState('test'); // 'test': no reference; 'practice': hears Do first
+    const [pressed, setPressed] = useState(null);
     const audioContextRef = useRef(null);
+    const timersRef = useRef([]);
+
+    const later = (fn, ms) => { timersRef.current.push(setTimeout(fn, ms)); };
+    const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = []; };
+
+    useEffect(() => () => {
+        clearTimers();
+        audioContextRef.current?.close();
+    }, []);
 
     const notes = [
         { name: 'C', label: isEn ? 'Do' : '도', sub: 'C', freq: 261.63 },
@@ -52,23 +64,46 @@ const PitchTest = () => {
         osc.stop(ctx.currentTime + duration);
     };
 
-    const startGame = () => {
+    const press = (note) => {
+        playTone(note.freq, 0.8);
+        setPressed(note.name);
+        later(() => setPressed((name) => (name === note.name ? null : name)), 350);
+    };
+
+    const playScale = () => {
+        clearTimers();
+        notes.forEach((note, i) => later(() => press(note), i * 450));
+    };
+
+    const playQuestion = (note, inMode) => {
+        if (inMode === 'practice') {
+            playTone(notes[0].freq, 0.8);
+            later(() => playTone(note.freq, 1), 1000);
+        } else {
+            playTone(note.freq, 1);
+        }
+    };
+
+    const startGame = (inMode) => {
+        clearTimers();
+        setMode(inMode);
         setGameState('playing');
         setScore(0);
         setRound(1);
         setFeedback(null);
-        nextRound();
+        nextRound(inMode);
     };
 
-    const nextRound = () => {
+    const nextRound = (inMode) => {
         const randomNote = notes[Math.floor(Math.random() * notes.length)];
         setCurrentNote(randomNote);
-        setTimeout(() => playTone(randomNote.freq, 1), 500);
+        later(() => playQuestion(randomNote, inMode), 500);
     };
 
     const handleGuess = (note) => {
         if (feedback) return;
 
+        clearTimers();
         playTone(note.freq, 0.3); // Feedback sound
 
         if (note.name === currentNote.name) {
@@ -78,11 +113,11 @@ const PitchTest = () => {
             setFeedback('wrong');
         }
 
-        setTimeout(() => {
+        later(() => {
             if (round < totalRounds) {
                 setRound(prev => prev + 1);
                 setFeedback(null);
-                nextRound();
+                nextRound(mode);
             } else {
                 setGameState('result');
             }
@@ -90,8 +125,9 @@ const PitchTest = () => {
     };
 
     const replayNote = () => {
-        if (currentNote) {
-            playTone(currentNote.freq, 1);
+        if (currentNote && !feedback) {
+            clearTimers();
+            playQuestion(currentNote, mode);
         }
     };
 
@@ -102,30 +138,15 @@ const PitchTest = () => {
         return { title: isEn ? "Tone Deaf?" : "음치 탈출 시급", desc: isEn ? "Maybe you were just unlucky. Try focusing on the foundation note." : "혹시 노래방에서 마이크 뺏기시나요? 😅", color: "text-slate-500" };
     };
 
-    const shareResult = () => {
-        const rank = getRank(score);
-        const text = isEn 
-            ? `My pitch score: ${score}/${totalRounds} pts! Rank: ${rank.title} | Tool Hive` 
-            : `나의 음감 점수는 ${score}/${totalRounds}점! 등급: ${rank.title} - 유틸리티 허브`;
-        if (navigator.share) {
-            navigator.share({
-                title: isEn ? 'Absolute Pitch Test' : '절대음감 테스트',
-                text: text,
-                url: window.location.href,
-            });
-        } else {
-            alert(isEn ? 'Link copied to clipboard!' : '링크가 복사되었습니다!');
-            navigator.clipboard.writeText(window.location.href);
-        }
-    };
-
     const toolFaqs = isEn ? [
         { q: "What is Absolute Pitch?", a: "Also known as perfect pitch, it's the ability to identify a musical note by name without any reference tone." },
         { q: "Can I improve my pitch with this test?", a: "Yes. Regular training in ear perception can strengthen the connections between sounds and their names in your auditory memory." },
         { q: "Should I use headphones?", a: "Yes. High-quality audio output ensures that you hear the precise fundamental frequency without interference or distortion." }
     ] : [
         { q: "절대음감 테스트는 어떻게 진행되나요?", a: "피아노 건반 소리 등 특정 음고(Pitch)를 들려주면, 아무런 기준 음 도움 없이 그 소리가 어떤 계이름인지 맞추는 테스트입니다." },
-        { q: "모바일 환경에서도 잘 되나요?", a: "네, 오디오 재생이 가능한 스마트폰 환경이라면 누구나 이어폰을 꽂고 테스트를 즐길 수 있습니다." }
+        { q: "모바일 환경에서도 잘 되나요?", a: "네, 오디오 재생이 가능한 스마트폰 환경이라면 누구나 이어폰을 꽂고 테스트를 즐길 수 있습니다." },
+        { q: "도레미 맞히기 게임은 무엇이 다른가요?", a: "문제마다 기준음 '도'를 먼저 들려준 뒤 도레미파솔라시도 중 하나를 들려줍니다. '도'와 비교해 맞히는 상대음감 연습이라 절대음감 테스트보다 쉽습니다." },
+        { q: "절대음감과 상대음감은 어떻게 다른가요?", a: "절대음감은 기준 없이 소리만 듣고 음 이름을 아는 능력이고, 상대음감은 기준음과 비교해 음을 알아내는 능력입니다. 상대음감은 연습으로 키우기 쉽습니다." }
     ];
 
     const toolSteps = isEn ? [
@@ -183,11 +204,18 @@ const PitchTest = () => {
                             {isEn ? 'High-quality headphones are recommended for best precision.' : '조용한 곳에서 스피커나 이어폰을 사용해주세요. 총 10문제가 출제됩니다.'}
                         </p>
                         <button
-                            onClick={startGame}
+                            onClick={() => startGame('test')}
                             className="w-full max-w-xs py-6 bg-slate-900 text-white rounded-2xl font-black text-2xl hover:scale-105 transition-all shadow-xl active:scale-95 italic uppercase flex items-center justify-center gap-3 mx-auto"
                         >
                             <Play fill="currentColor" />
                             {isEn ? 'INITIALIZE TEST' : '테스트 시작'}
+                        </button>
+                        <button
+                            onClick={() => startGame('practice')}
+                            className="w-full max-w-xs mt-4 py-4 px-4 mx-auto block rounded-2xl border-2 border-indigo-500 text-indigo-700 dark:text-indigo-300 font-bold text-lg break-keep hover:bg-indigo-50 dark:hover:bg-indigo-900/30"
+                        >
+                            {isEn ? 'Do-Re-Mi game' : '도레미 맞히기 게임'}
+                            <span className="block text-sm font-medium">{isEn ? 'Easier: you hear Do first' : "쉬운 연습: 기준음 '도'를 먼저 들려줘요"}</span>
                         </button>
                     </div>
                 )}
@@ -213,7 +241,9 @@ const PitchTest = () => {
                                 <Volume2 className="w-20 h-20 text-indigo-500 group-hover:scale-110 transition-transform" />
                                 <div className="absolute inset-0 rounded-full border-4 border-indigo-200 dark:border-indigo-500/20 animate-ping opacity-20"></div>
                             </button>
-                            <p className="mt-6 text-slate-400 text-xs font-black uppercase tracking-widest italic">{isEn ? 'Tap to replay note' : '아이콘을 누르면 다시 들을 수 있습니다'}</p>
+                            <p className="mt-6 text-slate-400 text-xs font-black uppercase tracking-widest italic">{mode === 'practice'
+                                ? (isEn ? 'Do plays first, then the question. Tap to replay' : "'도' 다음에 나오는 음을 맞히세요. 누르면 다시 들려요")
+                                : (isEn ? 'Tap to replay note' : '아이콘을 누르면 다시 들을 수 있습니다')}</p>
                         </div>
 
                         {feedback && (
@@ -255,33 +285,70 @@ const PitchTest = () => {
 
                         <div className="bg-slate-50 dark:bg-slate-900/50 p-10 rounded-[2.5rem] border-2 border-border/50 mb-10">
                             <h3 className={`text-3xl font-black mb-3 italic tracking-tight ${getRank(score).color}`}>
-                                {getRank(score).title}
+                                {mode === 'practice' ? (isEn ? 'Relative pitch practice' : '도레미 연습 완료') : getRank(score).title}
                             </h3>
                             <p className="text-slate-600 dark:text-slate-400 font-medium italic">
-                                {getRank(score).desc}
+                                {mode === 'practice'
+                                    ? (isEn ? 'Eight or more correct? Try it without the reference note.' : "8개 이상 맞혔다면 이제 '도' 없이 도전해 보세요.")
+                                    : getRank(score).desc}
                             </p>
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <button
-                                onClick={startGame}
+                                onClick={() => startGame(mode)}
                                 className="flex-1 flex items-center justify-center px-8 py-5 bg-slate-900 text-white rounded-2xl font-black text-lg hover:scale-105 transition-all shadow-xl active:scale-95 italic uppercase"
                             >
                                 <RefreshCw className="w-6 h-6 mr-3" />
                                 {isEn ? 'RESTART' : '다시하기'}
                             </button>
-                            <button
-                                onClick={shareResult}
-                                className="flex-1 flex items-center justify-center px-8 py-5 bg-primary text-white rounded-2xl font-black text-lg hover:scale-105 transition-all shadow-xl shadow-primary/20 active:scale-95 italic uppercase"
-                            >
-                                <Share2 className="w-6 h-6 mr-3" />
-                                {isEn ? 'BROADCAST' : '결과 공유'}
-                            </button>
+                            {mode === 'practice' && (
+                                <button
+                                    onClick={() => startGame('test')}
+                                    className="flex-1 px-6 py-5 bg-indigo-600 text-white rounded-2xl font-bold text-lg break-keep hover:bg-indigo-700"
+                                >
+                                    {isEn ? 'Try the absolute pitch test' : '절대음감 테스트 도전'}
+                                </button>
+                            )}
                         </div>
                     </div>
                 )}
             </div>
-        
+
+            {gameState === 'result' && mode === 'test' && <div className="mt-8"><AbilityResult id="pitch-test" value={score} /></div>}
+
+            {gameState !== 'playing' && (
+                <section className="max-w-2xl mx-auto mt-12" aria-labelledby="scale">
+                    <h2 id="scale" className="text-2xl font-extrabold text-foreground break-keep">
+                        {isEn ? 'Listen to Do Re Mi Fa Sol La Si Do' : '도레미파솔라시도 듣기 연습'}
+                    </h2>
+                    <p className="mt-2 text-muted-foreground break-keep">
+                        {isEn ? 'Press a key to hear its note, or play the whole scale.' : '건반을 누르면 그 음이 들려요. 소리와 계이름을 익힌 뒤 게임에 도전해 보세요.'}
+                    </p>
+                    <div className="mt-5 grid grid-cols-8 gap-1">
+                        {notes.map((note) => (
+                            <button
+                                key={note.name}
+                                onPointerDown={() => press(note)}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(note); } }}
+                                className={`h-36 flex items-end justify-center pb-3 rounded-b-xl border border-slate-400 font-bold text-slate-900 touch-manipulation select-none ${pressed === note.name ? 'bg-amber-300' : 'bg-white'}`}
+                            >
+                                {note.label.replace(/\s*\(↑\)/, '')}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="mt-4 flex flex-col sm:flex-row gap-3">
+                        <button onClick={playScale} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card text-foreground px-5 py-4 font-bold hover:bg-accent">
+                            <Volume2 className="w-5 h-5" />
+                            {isEn ? 'Play the scale' : '차례로 들려주기'}
+                        </button>
+                        <button onClick={() => { startGame('practice'); window.scrollTo({ top: 0 }); }} className="flex-1 rounded-xl bg-indigo-600 text-white px-5 py-4 font-bold hover:bg-indigo-700">
+                            {isEn ? 'Play the Do-Re-Mi game' : '도레미 맞히기 게임 시작'}
+                        </button>
+                    </div>
+                </section>
+            )}
+
             <div className="mt-20">
                 <ToolGuide
                     title={isEn ? "The Pitch Mastery Guide" : "절대음감 테스트 안내"}

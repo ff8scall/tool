@@ -5,7 +5,12 @@ import SEO from '../components/SEO';
 import { useLanguage } from '../context/LanguageContext';
 import useUserPreferences from '../hooks/useUserPreferences';
 import useToolAnalytics from '../hooks/useToolAnalytics';
-import { LayoutTemplate, TrendingUp, Ruler, DollarSign, Type, Code, Zap, Activity, Gamepad2, Heart, BookOpen, Star, Search, X, Sparkles } from 'lucide-react';
+import { abilities, HUB_PATH } from '../data/abilities';
+import { getScores } from '../utils/abilityScores';
+import { LayoutTemplate, TrendingUp, Ruler, DollarSign, Type, Code, Zap, Activity, Gamepad2, Heart, BookOpen, Star, Search, X, Sparkles, ArrowRight } from 'lucide-react';
+
+// Most visited pages, from Analytics (June to December 2026).
+const POPULAR_IDS = ['hearing-test', 'animal-face', 'personal-scent', 'typing-test', 'number-memory', 'pitch-test', 'joseon-job', '1to50'];
 
 const Home = () => {
     // User preferences & Analytics
@@ -57,7 +62,7 @@ const Home = () => {
             // Updated popular list to focus on translated ones if in English
             const popularIds = isEn 
                 ? ['json-formatter', 'qr-gen', 'length', 'currency', 'word-count', 'password-gen', 'timer']
-                : ['lotto', 'mandalart', 'mbti', 'saju', 'tarot', 'snake-game', 'suika-game', 'typing-test', 'qr-gen', 'loan', 'currency'];
+                : [...POPULAR_IDS, 'debate-test', 'association-quiz', 'ideal-type', 'balance-game', 'reaction-test', 'ability-test'];
             result = result.filter(t => popularIds.includes(t.id) || favorites.includes(t.id));
         } else if (activeTab !== 'all') {
             result = result.filter(t => t.category === activeTab);
@@ -83,13 +88,11 @@ const Home = () => {
         tools.filter(tool => favorites.includes(tool.id) && (lang !== 'en' || tool.translated)),
         [favorites, lang]);
 
-    const newToolsList = useMemo(() => {
-        // Highlighting recently translated or popular tools in English
-        const newIds = isEn 
-            ? ['json-formatter', 'image-base64', 'currency', 'web-editor', 'diff', 'morse-code']
-            : ['lotto', 'mandalart', 'suika-game', 'snake-game', 'currency', 'json-formatter'];
-        return tools.filter(t => newIds.includes(t.id));
-    }, [isEn]);
+    const popularTools = useMemo(() => POPULAR_IDS
+        .map(id => tools.find(tool => tool.id === id))
+        .filter(tool => tool && (!isEn || tool.translated)), [isEn]);
+    const [abilityScores] = useState(getScores);
+    const abilitiesDone = abilities.filter(a => abilityScores[a.id] !== undefined).length;
 
     const availableToolsCount = useMemo(() => {
         return lang === 'en' ? tools.filter(t => t.translated).length : tools.length;
@@ -137,7 +140,7 @@ const Home = () => {
 
                 {!minimal && tool.keywords && (
                     <div className="flex flex-wrap gap-1 mt-3">
-                        {tool.keywords?.slice(0, 3).map(keyword => (
+                        {tool.keywords.filter(keyword => !isEn || !/[가-힣]/.test(keyword)).slice(0, 3).map(keyword => (
                             <span key={keyword} className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-[10px] font-medium rounded-md uppercase tracking-tighter">
                                 #{keyword}
                             </span>
@@ -151,7 +154,7 @@ const Home = () => {
     return (
         <div className="min-h-screen">
             <SEO
-                title={isEn ? "Tool Hive | Over 134+ Free Utilities for Everyday Life" : "Tool Hive | 일상을 편리하게 만드는 134가지 이상의 도구"}
+                title={isEn ? "Tool Hive | 90+ Free Utilities for Everyday Life" : "Tool Hive | 일상을 편리하게 만드는 134가지 이상의 도구"}
                 description={isEn ? "Length converters, JSON formatters, currency calculators, games and more! Do everything simply in one place for free." : "길이변환, 환율계산기, 글자수세기, JSON포매터, 간단 미니게임까지! 134개 이상의 모든 실생활 유틸리티를 한곳에서 무료로 즐기세요."}
             />
 
@@ -191,6 +194,33 @@ const Home = () => {
                 </div>
             </section>
 
+            <div className="max-w-7xl mx-auto px-4">
+                {/* Ability tests: the most visited group, as one series */}
+                <Link
+                    to={getLocalizedPath(HUB_PATH)}
+                    className="group flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white p-6 sm:p-8 transition-colors"
+                >
+                    <span>
+                        <span className="block text-2xl sm:text-3xl font-extrabold break-keep">
+                            {isEn ? 'What are your ten ability scores?' : '내 능력치는 몇 점일까?'}
+                        </span>
+                        <span className="block mt-2 text-indigo-100 break-keep">
+                            {isEn
+                                ? 'Hearing, memory, reaction, pitch and six more on one chart.'
+                                : '청력, 기억력, 반응속도, 음감 등 10가지를 재고 그래프 한 장으로 확인하세요.'}
+                        </span>
+                    </span>
+                    <span className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 text-slate-900 px-6 py-4 font-extrabold">
+                        {abilitiesDone === abilities.length
+                                ? (isEn ? 'See my card' : '내 능력치 보기')
+                                : abilitiesDone > 0
+                            ? (isEn ? `Continue (${abilitiesDone}/${abilities.length})` : `이어서 하기 (${abilitiesDone}/${abilities.length})`)
+                            : (isEn ? 'Start' : '시작하기')}
+                        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </span>
+                </Link>
+            </div>
+
             {/* Sticky Navigation Tabs */}
             <div className={`sticky top-0 z-30 transition-all duration-300 ${isSticky ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-md py-3' : 'bg-transparent py-6'}`}>
                 <div className="max-w-6xl mx-auto px-4">
@@ -226,16 +256,16 @@ const Home = () => {
                 {activeTab === 'all' && !searchQuery ? (
                     <div className="space-y-16">
 
-                        {/* 1. New & Trending */}
+                        {/* 1. Popular */}
                         <section>
                             <div className="flex items-center justify-between mb-6 px-2">
                                 <h2 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-                                    <Sparkles className="w-6 h-6 text-indigo-500 animate-pulse" />
-                                    {t('home.newDesc')}
+                                    <Sparkles className="w-6 h-6 text-indigo-500" />
+                                    {isEn ? 'Popular' : '많이 찾는 테스트'}
                                 </h2>
                             </div>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                                {newToolsList.map(tool => (
+                                {popularTools.map(tool => (
                                     <ToolCard key={tool.id} tool={tool} isFavorite={favorites.includes(tool.id)} />
                                 ))}
                             </div>
@@ -315,12 +345,10 @@ const Home = () => {
                     <p className="text-gray-800 dark:text-gray-200 font-bold text-lg mb-2">{t('home.footerTitle')}</p>
                     <p className="text-gray-500 dark:text-gray-400 mb-8">{t('home.footerDesc')}</p>
                     <div className="flex justify-center flex-wrap gap-x-8 gap-y-4 mb-8">
-                        <Link to={getLocalizedPath('/about')} className="text-sm text-gray-400 hover:text-indigo-600 font-medium underline-offset-4 hover:underline">{t('home.aboutUs')}</Link>
-                        <Link to={getLocalizedPath('/contact')} className="text-sm text-gray-400 hover:text-indigo-600 font-medium underline-offset-4 hover:underline">{t('common.contact')}</Link>
                         <Link to={getLocalizedPath('/privacy')} className="text-sm text-gray-400 hover:text-indigo-600 font-medium underline-offset-4 hover:underline">{t('common.privacy')}</Link>
                         <Link to={getLocalizedPath('/terms')} className="text-sm text-gray-400 hover:text-indigo-600 font-medium underline-offset-4 hover:underline">{t('common.terms')}</Link>
                     </div>
-                    <p className="text-xs text-gray-300 dark:text-gray-600 italic">© {new Date().getFullYear()} Tool Hive. All rights reserved.</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 italic">© {new Date().getFullYear()} Tool Hive. All rights reserved.</p>
                 </div>
             </footer>
         </div>

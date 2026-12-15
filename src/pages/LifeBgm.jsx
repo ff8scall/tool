@@ -253,7 +253,7 @@ const LifeBgm = () => {
                 faqs={bgmFaqs}
             />
             {/* Custom Animation for Rotate */}
-            <style jsx>{`
+            <style>{`
                 @keyframes spin-slow {
                     from { transform: rotate(0deg); }
                     to { transform: rotate(360deg); }

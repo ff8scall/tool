@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-    darkMode: 'class',
     content: [
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
@@ -41,12 +40,12 @@ export default {
                     DEFAULT: "hsl(var(--card))",
                     foreground: "hsl(var(--card-foreground))",
                 },
-                'text-primary': "hsl(var(--text-primary))",
-                'text-secondary': "hsl(var(--text-secondary))",
-                'text-tertiary': "hsl(var(--text-tertiary))",
-                'bg-card': "hsl(var(--bg-card))",
-                'bg-card-hover': "hsl(var(--bg-card-hover))",
-                'border-color': "hsl(var(--border-color))",
+                'text-primary': "hsl(var(--foreground))",
+                'text-secondary': "hsl(var(--muted-foreground))",
+                'text-tertiary': "hsl(var(--muted-foreground))",
+                'bg-card': "hsl(var(--card))",
+                'bg-card-hover': "hsl(var(--accent))",
+                'border-color': "hsl(var(--border))",
             },
             borderRadius: {
                 lg: "var(--radius)",

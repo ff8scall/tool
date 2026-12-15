@@ -128,7 +128,7 @@ const UnicodeConverter = () => {
                 </p>
             </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 md:gap-6 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 md:gap-6 items-start">
                 {/* Input Area */}
                 <div className="bg-card border border-border rounded-2xl p-6 space-y-4 shadow-sm relative">
                     <label className="block text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-1">

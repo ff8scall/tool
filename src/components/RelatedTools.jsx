@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { tools } from '../data/tools';
+import { abilities, findAbility, HUB_ID } from '../data/abilities';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -27,19 +28,25 @@ const RelatedTools = () => {
 
         if (!currentTool) return [];
 
-        // 2. Filter by same category, exclude current
-        let candidates = availableTools.filter(t =>
-            t.category === currentTool.category && t.id !== currentTool.id
-        );
+        // Ability tests recommend each other, not whatever shares their category.
+        if (findAbility(currentTool.id)) {
+            const start = abilities.findIndex((a) => a.id === currentTool.id);
+            const ids = [HUB_ID, ...[1, 2, 3].map((step) => abilities[(start + step) % abilities.length].id)];
+            return ids.map((id) => availableTools.find((tool) => tool.id === id)).filter(Boolean);
+        }
 
-        // 3. If less than 4, fill with random popular tools (excluding current and already selected)
+        // 2. Filter by same category, exclude current
+        // Start right after the current tool so every tool in a category gets linked.
+        const sameCategory = availableTools.filter(t => t.category === currentTool.category);
+        const position = sameCategory.indexOf(currentTool);
+        let candidates = [...sameCategory.slice(position + 1), ...sameCategory.slice(0, position)];
+
+        // 3. If less than 4, fill with other tools (excluding current and already selected)
         if (candidates.length < 4) {
             const others = availableTools.filter(t =>
                 t.id !== currentTool.id && !candidates.includes(t)
             );
-            // Shuffle others
-            const shuffled = others.sort(() => 0.5 - Math.random());
-            candidates = [...candidates, ...shuffled.slice(0, 4 - candidates.length)];
+            candidates = [...candidates, ...others.slice(0, 4 - candidates.length)];
         }
 
         // 4. Limit to 4 items

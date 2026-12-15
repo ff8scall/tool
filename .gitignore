@@ -39,3 +39,6 @@ lerna-debug.log*
 
 # Antigravity Brain Docs
 .antigravity/
+
+# Temporary prerender build
+/dist-ssr

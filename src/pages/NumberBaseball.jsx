@@ -155,7 +155,7 @@ const NumberBaseball = () => {
                 </button>
             </div>
 
-            <div className="bg-card border-2 border-border/50 rounded-3xl p-8 shadow-xl space-y-8">
+            <div className="bg-card border-2 border-border/50 rounded-3xl p-4 sm:p-8 shadow-xl space-y-8">
                 <div className="flex justify-between items-center bg-muted/30 p-4 rounded-2xl">
                     <div className="text-lg font-black uppercase tracking-widest text-muted-foreground">
                         {isEn ? 'Attempts' : '시도'}: <span className={`text-2xl font-mono ${attempts >= maxAttempts - 2 ? 'text-rose-500' : 'text-primary'}`}>
@@ -164,7 +164,7 @@ const NumberBaseball = () => {
                     </div>
                     <button
                         onClick={startNewGame}
-                        className="flex items-center gap-2 px-4 py-2 bg-secondary/50 hover:bg-secondary rounded-xl text-xs font-bold transition-all active:scale-95"
+                        className="shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2 bg-secondary/50 hover:bg-secondary rounded-xl text-xs font-bold transition-all active:scale-95"
                     >
                         <RefreshCw className="w-4 h-4" />
                         {isEn ? 'NEW GAME' : '새 게임'}
@@ -180,13 +180,13 @@ const NumberBaseball = () => {
                                 inputMode="numeric"
                                 value={input}
                                 onChange={handleInputChange}
-                                className="flex-1 bg-muted/50 border-2 border-border/50 rounded-2xl text-center text-3xl tracking-[0.5em] font-mono font-black py-4 focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-inner"
+                                className="flex-1 min-w-0 bg-muted/50 border-2 border-border/50 rounded-2xl text-center text-3xl tracking-[0.5em] font-mono font-black py-4 focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-inner"
                                 placeholder={digitCount === 3 ? "123" : "1234"}
                                 disabled={gameState !== 'playing'}
                             />
                             <button
                                 type="submit"
-                                className="px-8 bg-primary text-primary-foreground rounded-2xl font-black text-lg transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20 disabled:grayscale disabled:opacity-50"
+                                className="shrink-0 whitespace-nowrap px-4 sm:px-8 bg-primary text-primary-foreground rounded-2xl font-black text-lg transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20 disabled:grayscale disabled:opacity-50"
                                 disabled={input.length !== digitCount}
                             >
                                 {isEn ? 'THROW!' : '던지기!'}
@@ -215,7 +215,7 @@ const NumberBaseball = () => {
                     </div>
                     <div className="bg-muted/30 border-2 border-border/50 rounded-2xl p-6 min-h-[300px] max-h-[400px] overflow-y-auto space-y-3 shadow-inner">
                         {logs.length === 0 ? (
-                            <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground/50 py-12">
+                            <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground py-12">
                                 <Target className="w-12 h-12 mb-4 opacity-20" />
                                 <p className="font-bold">{isEn ? 'Enter a number to start!' : '숫자를 입력해서 게임을 시작하세요!'}</p>
                             </div>

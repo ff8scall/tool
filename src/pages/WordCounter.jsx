@@ -114,7 +114,7 @@ const WordCounter = () => {
                 </p>
             </div>
 
-            <div className="grid lg:grid-cols-[1fr,300px] gap-8 mb-12">
+            <div className="grid lg:grid-cols-[1fr_300px] gap-8 mb-12">
                 {/* Input Area */}
                 <div className="space-y-4">
                     <div className="flex justify-between items-center px-2">

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { Trophy, RefreshCw, Play, Timer, History, Trash2, Share2 } from 'lucide-react';
-import useShareCanvas from '../hooks/useShareCanvas';
+import { Trophy, RefreshCw, Play, History, Trash2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const OneToFifty = () => {
     const { lang, t } = useLanguage();
@@ -15,8 +15,6 @@ const OneToFifty = () => {
     const [isPlaying, setIsPlaying] = useState(false);
     const [grid, setGrid] = useState([]);
     const [history, setHistory] = useState([]);
-    const { shareCanvas } = useShareCanvas();
-    const containerRef = useRef(null);
 
     // Load history from localStorage
     useEffect(() => {
@@ -122,7 +120,7 @@ const OneToFifty = () => {
     ];
 
     return (
-        <div className="max-w-2xl mx-auto space-y-8 select-none" ref={containerRef}>
+        <div className="max-w-2xl mx-auto space-y-8 select-none">
             <SEO
                 title={t('tools.1to50.title')}
                 description={t('tools.1to50.description')}
@@ -210,13 +208,6 @@ const OneToFifty = () => {
                                 <RefreshCw className="w-5 h-5" />
                                 {isEn ? 'Try Again' : '다시 도전'}
                             </button>
-                            <button
-                                onClick={() => shareCanvas(containerRef.current, '1 to 50', `${formatTime(endTime - startTime)}s`)}
-                                className="flex-1 px-6 py-3 bg-slate-600 text-white rounded-xl font-bold text-lg hover:bg-slate-700 transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
-                            >
-                                <Share2 className="w-5 h-5" /> 
-                                {isEn ? 'Share' : '공유하기'}
-                            </button>
                         </div>
                     </div>
                 ) : (
@@ -224,9 +215,9 @@ const OneToFifty = () => {
                         {grid.map((item, idx) => (
                             <div
                                 key={`${idx}-${item.value}`}
-                                onClick={() => item.value && handleClick(item.value, idx)}
+                                onPointerDown={() => item.value && handleClick(item.value, idx)}
                                 className={`
-                                    aspect-square flex items-center justify-center text-2xl md:text-3xl font-black rounded-xl cursor-pointer transition-all duration-75 select-none
+                                    aspect-square flex items-center justify-center text-2xl md:text-3xl font-black rounded-xl cursor-pointer transition-all duration-75 select-none touch-manipulation
                                     ${item.value
                                         ? 'bg-card shadow-lg hover:bg-secondary active:scale-90 active:bg-primary active:text-white border-2 border-border transform hover:-translate-y-0.5'
                                         : 'invisible pointer-events-none opacity-0'}
@@ -238,6 +229,8 @@ const OneToFifty = () => {
                     </div>
                 )}
             </div>
+
+            {endTime && !isPlaying && <AbilityResult id="1to50" value={Number(formatTime(endTime - startTime))} />}
 
             <div className="text-center text-sm font-medium text-muted-foreground bg-secondary/20 py-3 rounded-full">
                 💡 {isEn ? "Tip: Use 'Peripheral Vision' to find next numbers faster!" : "팁: 다음 숫자를 미리 찾아두면 더 빠르게 기록을 단축할 수 있습니다."}
@@ -269,7 +262,7 @@ const OneToFifty = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {history
+                                {[...history]
                                     .sort((a, b) => a.time - b.time)
                                     .slice(0, 10)
                                     .map((record, index) => (

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
-import { Keyboard, RefreshCw, Trophy, Timer, Globe, History, Trash2 } from 'lucide-react';
-import ShareButtons from '../components/ShareButtons';
+import { Keyboard, RefreshCw, Trophy, Globe, History, Trash2 } from 'lucide-react';
+import { countKeystrokes } from '../utils/keystrokes';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const ENGLISH_SENTENCES = [
     "the quick brown fox jumps over the lazy dog",
@@ -59,6 +60,7 @@ const TypingTest = () => {
     const [input, setInput] = useState('');
     const [startTime, setStartTime] = useState(null);
     const [wpm, setWpm] = useState(0);
+    const [keysPerMinute, setKeysPerMinute] = useState(0);
     const [accuracy, setAccuracy] = useState(100);
     const [isFinished, setIsFinished] = useState(false);
     const [scoreHistory, setScoreHistory] = useState([]);
@@ -99,7 +101,7 @@ const TypingTest = () => {
         setWpm(0);
         setAccuracy(100);
         setIsFinished(false);
-        setTimeout(() => inputRef.current?.focus(), 100);
+        setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 100);
     };
 
     const handleChange = (e) => {
@@ -156,6 +158,7 @@ const TypingTest = () => {
         const finalAccuracy = Math.round((correctChars / text.length) * 100);
 
         setWpm(calculatedWpm);
+        setKeysPerMinute(Math.round(countKeystrokes(text) / timeInMinutes));
         setAccuracy(finalAccuracy);
         setIsFinished(true);
 
@@ -306,30 +309,22 @@ const TypingTest = () => {
                                 <Trophy className="w-12 h-12 mx-auto text-yellow-500" />
                                 <h3 className="text-2xl font-bold">{isEn ? 'Finished!' : '완료!'}</h3>
                                 <p className="text-lg">
-                                    <span className="font-bold text-primary">{wpm} WPM</span> • <span className={accuracy >= 90 ? 'text-green-500' : 'text-red-500'}>{accuracy}% {isEn ? 'Accuracy' : '정확도'}</span>
+                                    <span className="font-bold text-primary">{isEn ? `${wpm} WPM` : `분당 ${keysPerMinute}타 (${wpm} WPM)`}</span> • <span className={accuracy >= 90 ? 'text-green-500' : 'text-red-500'}>{accuracy}% {isEn ? 'Accuracy' : '정확도'}</span>
                                 </p>
-                                {wpm > bestWpm && accuracy >= 90 && (
-                                    <p className="text-sm text-green-600 dark:text-green-400 font-medium">{isEn ? "🎉 New Personal Best!" : "🎉 새로운 최고 기록!"}</p>
-                                )}
-                                <p className="text-sm text-gray-500">{isEn ? "Press Enter for next sentence" : "Enter를 눌러 다음 문장으로"}</p>
+                                <p className="text-sm text-gray-500">{isEn ? "Press Enter for next sentence" : "Enter를 누르면 다음 문장으로 넘어가요"}</p>
                             </div>
 
-                            <ShareButtons
-                                title={isEn ? `Typing Speed Result: ${wpm} WPM` : `타자 속도 테스트 결과: ${wpm} WPM (정확도 ${accuracy}%)`}
-                                text={isEn ? `I scored ${wpm} WPM on Typing Test! Challenge yourself!` : `타자 속도 테스트에서 ${wpm} WPM을 기록했습니다! 당신도 도전해보세요!`}
-                            />
+                            <AbilityResult id="typing-test" value={keysPerMinute} />
                         </div>
                     )}
 
-                    {!isFinished && (
-                        <button
-                            onClick={resetGame}
-                            className="btn btn-ghost w-full flex items-center justify-center gap-2"
-                        >
-                            <RefreshCw className="w-5 h-5" />
-                            {isEn ? 'New Sentence' : '새 문장'}
-                        </button>
-                    )}
+                    <button
+                        onClick={resetGame}
+                        className="btn btn-ghost w-full flex items-center justify-center gap-2"
+                    >
+                        <RefreshCw className="w-5 h-5" />
+                        {isFinished ? (isEn ? 'Next sentence' : '다음 문장') : (isEn ? 'New Sentence' : '새 문장')}
+                    </button>
                 </div>
             </div>
 

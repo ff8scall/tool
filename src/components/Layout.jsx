@@ -5,6 +5,8 @@ import { Home, Menu, X, ChevronDown, Search, Activity, Sparkles, Code, Calculato
 import ThemeToggle from './ThemeToggle';
 import SearchModal from './SearchModal';
 import RelatedTools from './RelatedTools';
+import Breadcrumbs from './Breadcrumbs';
+import ChallengeBanner from './ChallengeBanner';
 import Logo from './Logo';
 import { tools, toolCategories } from '../data/tools';
 
@@ -67,7 +69,7 @@ const Layout = ({ children }) => {
 
                 <div className="container-custom h-16 flex items-center justify-between">
                     {/* Logo */}
-                    <Link to="/" className="hover:opacity-90 transition-opacity">
+                    <Link to={getLocalizedPath('/')} className="hover:opacity-90 transition-opacity">
                         <Logo />
                     </Link>
 
@@ -173,8 +175,10 @@ const Layout = ({ children }) => {
 
             {/* Main Content */}
             <main id="main-content" className="flex-1 container-custom py-8">
+                <Breadcrumbs />
+                <ChallengeBanner />
                 {children}
-                {(location.pathname !== '/' && location.pathname !== `/${lang}` && location.pathname !== `/${lang}/`) && <RelatedTools />}
+                {!['/', '/en', '/en/'].includes(location.pathname) && <RelatedTools />}
             </main>
 
             {/* Footer with SEO Sitemap */}
@@ -204,14 +208,13 @@ const Layout = ({ children }) => {
                         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
                             <Link to={getLocalizedPath('/terms')} className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.terms')}</Link>
                             <Link to={getLocalizedPath('/privacy')} className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.privacy')}</Link>
-                            <Link to={getLocalizedPath('/contact')} className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.contact')}</Link>
                             <a href="/sitemap.xml" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.sitemap')}</a>
                         </div>
                         <div className="space-y-1">
                             <p className="text-sm font-bold text-foreground opacity-80">{t('home.footerTitle')}</p>
                             <p className="text-xs text-muted-foreground italic">{t('common.footerDescription')}</p>
                         </div>
-                        <p className="text-xs text-muted-foreground/60">© {new Date().getFullYear()} Tool Hive. All rights reserved.</p>
+                        <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Tool Hive. All rights reserved.</p>
                     </div>
                 </div>
             </footer>

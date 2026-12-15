@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Share2, RefreshCw, Eye, Play, ArrowRight, Zap, Target } from 'lucide-react';
+import { RefreshCw, Play, Zap, Target, Trophy } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
 import { useLanguage } from '../context/LanguageContext';
+import AbilityResult from '../components/AbilityResult';
 
 const DynamicAcuity = () => {
     const { lang } = useLanguage();
@@ -15,12 +16,14 @@ const DynamicAcuity = () => {
     const [animationDuration, setAnimationDuration] = useState(2000); // ms
     const [feedback, setFeedback] = useState(null); // correct, wrong
 
+    const [cleared, setCleared] = useState(0); // levels passed in this run
     const inputRef = useRef(null);
 
     const startGame = () => {
         setGameState('ready');
         setLevel(1);
         setScore(0);
+        setCleared(0);
         setAnimationDuration(2000);
         setFeedback(null);
         startLevel();
@@ -52,9 +55,11 @@ const DynamicAcuity = () => {
     }, [gameState, animationDuration]);
 
     const checkAnswer = () => {
+        if (feedback || !inputValue) return; // already judged, or nothing typed
         if (parseInt(inputValue) === targetNumber) {
             setFeedback('correct');
             setScore(prev => prev + 10 * level);
+            setCleared(level);
 
             setTimeout(() => {
                 if (level < 15) {
@@ -63,12 +68,14 @@ const DynamicAcuity = () => {
                     setAnimationDuration(prev => Math.max(200, prev * 0.75)); // Increase speed
                     startLevel();
                 } else {
+                    setFeedback(null);
                     setGameState('result');
                 }
             }, 1000);
         } else {
             setFeedback('wrong');
             setTimeout(() => {
+                setFeedback(null);
                 setGameState('result');
             }, 1000);
         }
@@ -85,23 +92,6 @@ const DynamicAcuity = () => {
         if (finalScore >= 300) return { title: isEn ? "Predator Vision" : "야생의 맹수", desc: isEn ? "You have the visual instincts of a predator on the hunt." : "움직이는 물체를 놓치지 않는군요.", color: "text-blue-600" };
         if (finalScore >= 100) return { title: isEn ? "Human Norm" : "평범한 시력", desc: isEn ? "Standard human performance for dynamic visual acuity." : "평범한 동체 시력입니다.", color: "text-green-600" };
         return { title: isEn ? "Need Sunglasses?" : "안경 추천", desc: isEn ? "Maybe the screen was a bit too fast today. Try focusing on the center." : "안과 검진을 받아보시는 게...?", color: "text-rose-500" };
-    };
-
-    const shareResult = () => {
-        const rank = getRank(score);
-        const text = isEn 
-            ? `My dynamic visual level: Lv.${level} (${score} pts) - Rank: ${rank.title} | Tool Hive` 
-            : `나의 동체 시력 레벨: ${level}단계 (${score}점) - 랭크: ${rank.title} | 유틸리티 허브`;
-        if (navigator.share) {
-            navigator.share({
-                title: isEn ? 'Dynamic Visual Acuity Test' : '동체 시력 테스트',
-                text: text,
-                url: window.location.href,
-            });
-        } else {
-            alert(isEn ? 'Link copied to clipboard!' : '링크가 복사되었습니다!');
-            navigator.clipboard.writeText(window.location.href);
-        }
     };
 
     const toolFaqs = isEn ? [
@@ -217,6 +207,7 @@ const DynamicAcuity = () => {
                             <input
                                 ref={inputRef}
                                 type="number"
+                                inputMode="numeric"
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 onKeyDown={handleKeyDown}
@@ -235,8 +226,8 @@ const DynamicAcuity = () => {
                     {feedback && (
                         <div className="absolute inset-0 flex items-center justify-center bg-slate-950/80 backdrop-blur-md z-20 transition-all">
                             <div className="text-center">
-                                <div className={`text-9xl font-black mb-4 ${feedback === 'correct' ? 'text-green-500' : 'text-rose-500'}`}>
-                                    {feedback === 'correct' ? 'PASSED' : 'FAILED'}
+                                <div className={`text-5xl md:text-8xl font-black mb-4 ${feedback === 'correct' ? 'text-green-500' : 'text-rose-500'}`}>
+                                    {feedback === 'correct' ? (isEn ? 'PASSED' : '정답!') : (isEn ? 'FAILED' : '땡!')}
                                 </div>
                                 {feedback === 'wrong' && (
                                     <div className="text-3xl font-black text-white/50 italic uppercase tracking-widest">
@@ -253,8 +244,8 @@ const DynamicAcuity = () => {
                             <h2 className="text-4xl font-black text-white mb-2 italic tracking-tighter uppercase">{isEn ? 'ANALYSIS COMPLETE' : '테스트 종료'}</h2>
 
                             <div className="py-10">
-                                <div className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2 italic">{isEn ? 'HIGHEST LEVEL ATTAINED' : '도달한 최종 레벨'}</div>
-                                <div className="text-8xl font-black text-indigo-400 italic tracking-tighter mb-4">LV.{level}</div>
+                                <div className="text-xs font-black text-slate-500 uppercase tracking-widest mb-2 italic">{isEn ? 'HIGHEST LEVEL PASSED' : '통과한 최고 단계'}</div>
+                                <div className="text-8xl font-black text-indigo-400 italic tracking-tighter mb-4">LV.{cleared}</div>
                                 <div className="text-2xl font-black text-slate-400 italic">{isEn ? 'PERFORMANCE:' : '점수:'} {score.toLocaleString()}</div>
                             </div>
 
@@ -275,13 +266,6 @@ const DynamicAcuity = () => {
                                     <RefreshCw className="w-6 h-6" />
                                     {isEn ? 'REINITIALIZE' : '다시하기'}
                                 </button>
-                                <button
-                                    onClick={shareResult}
-                                    className="flex-1 px-8 py-5 bg-indigo-600 text-white rounded-2xl font-black text-lg hover:scale-105 transition-all shadow-xl shadow-indigo-600/30 active:scale-95 italic uppercase flex items-center justify-center gap-3"
-                                >
-                                    <Share2 className="w-6 h-6" />
-                                    {isEn ? 'BROADCAST' : '결과 공유'}
-                                </button>
                             </div>
                         </div>
                     ) || (gameState === 'moving' || gameState === 'ready' || gameState === 'input') && (
@@ -289,6 +273,8 @@ const DynamicAcuity = () => {
                     )}
                 </div>
             </div>
+
+            {gameState === 'result' && <div className="mt-8"><AbilityResult id="dynamic-acuity" value={cleared} /></div>}
 
             <style>{`
                 @keyframes moveRight {

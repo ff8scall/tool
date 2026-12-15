@@ -398,11 +398,11 @@ const TanghuluGame = () => {
                     </div>
                 </div>
 
-                <div className="relative group w-[360px]" ref={containerRef}>
+                <div className="relative group w-full max-w-[376px]" ref={containerRef}>
                     <div
                         ref={sceneRef}
                         onClick={handleInput}
-                        className="w-[360px] h-[640px] cursor-pointer bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] shadow-2xl overflow-hidden border-8 border-slate-200 dark:border-slate-800 select-none touch-none"
+                        className="w-full max-w-[376px] aspect-[376/656] [&>canvas]:!w-full [&>canvas]:!h-full cursor-pointer bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] shadow-2xl overflow-hidden border-8 border-slate-200 dark:border-slate-800 select-none touch-none"
                     >
                         {!isPlaying && !gameOver && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm text-white z-10 p-8 text-center animate-in fade-in">

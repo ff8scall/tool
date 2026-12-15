@@ -127,7 +127,7 @@ const LengthConverter = () => {
                     />
                 </div>
 
-                <div className="grid grid-cols-[1fr,auto,1fr] gap-4 items-center">
+                <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-4 items-center">
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-text-secondary">{isEn ? 'From' : '에서'}</label>
                         <select
@@ -143,7 +143,7 @@ const LengthConverter = () => {
 
                     <button
                         onClick={handleSwap}
-                        className="p-3 rounded-full hover:bg-bg-card-hover text-primary transition-colors mt-6"
+                        className="p-3 rounded-full hover:bg-bg-card-hover text-primary transition-colors justify-self-center rotate-90 sm:rotate-0 sm:mt-6"
                         title={isEn ? 'Swap Units' : '단위 바꾸기'}
                     >
                         <ArrowRightLeft className="w-5 h-5" />

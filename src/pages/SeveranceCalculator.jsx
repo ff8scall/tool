@@ -53,7 +53,7 @@ const SeveranceCalculator = () => {
             <SEO
                 title={t('tools.severance.title')}
                 description={t('tools.severance.description')}
-                keywords={isEn ? "severance pay calculator korea, retirement pay, labor law korea, severance pay calculation" : "퇴직금계산기, 예상퇴직금, 퇴직금계산방법, 2025최근퇴직금, 고용노동부퇴직금"}
+                keywords={isEn ? "severance pay calculator korea, retirement pay, labor law korea, severance pay calculation" : "퇴직금계산기, 예상퇴직금, 퇴직금계산방법, 퇴직금, 고용노동부퇴직금"}
                 faqs={faqs}
             />
 

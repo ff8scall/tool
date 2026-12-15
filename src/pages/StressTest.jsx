@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Share2, RefreshCw, Battery, AlertTriangle, Coffee } from 'lucide-react';
+import { Share2, RefreshCw, Battery, AlertTriangle, Coffee, CheckCircle2 } from 'lucide-react';
 
 const StressTest = () => {
     const [step, setStep] = useState('intro'); // intro, test, result

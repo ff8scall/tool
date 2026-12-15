@@ -6,16 +6,18 @@ import ShareButtons from '../components/ShareButtons';
 import { useLanguage } from '../context/LanguageContext';
 
 const MinimumWageCalculator = () => {
-    const { lang } = useLanguage();
+    const { lang, t } = useLanguage();
     const isEn = lang === 'en';
-    const [year, setYear] = useState('2025');
+    const [year, setYear] = useState('2026');
     const [hourlyRate, setHourlyRate] = useState('');
     const [workHours, setWorkHours] = useState(209);
     const [result, setResult] = useState(null);
 
     const MIN_WAGE = {
         '2024': 9860,
-        '2025': 10030
+        '2025': 10030,
+        '2026': 10320,
+        '2027': 10700
     };
 
     const calculate = () => {
@@ -30,11 +32,11 @@ const MinimumWageCalculator = () => {
     };
 
     const faqs = isEn ? [
-        { q: "What is the 2025 minimum wage in Korea?", a: "The 2025 minimum wage is 10,030 KRW per hour, a 1.7% increase from 2024 (9,860 KRW). The monthly equivalent for 209 hours is 2,096,270 KRW." },
+        { q: "What is the 2026 minimum wage in Korea?", a: "The 2026 minimum wage is 10,320 KRW per hour (2,156,880 KRW per month for 209 hours). From January 1, 2027 it rises to 10,700 KRW per hour (2,236,300 KRW per month)." },
         { q: "Why is it based on 209 hours?", a: "It includes 174 regular working hours (40h/week) plus 35 paid weekly holiday hours. This is the standard calculation for full-time employees in Korea." },
         { q: "What if my employer pays less?", a: "Paying less than minimum wage is illegal. You can report violations to the Ministry of Employment and Labor (MoEL) at 1350." }
     ] : [
-        { q: '2025년 최저시급은 얼마인가요?', a: '시간급 10,030원입니다. 2024년(9,860원) 대비 170원 인상되었습니다.' },
+        { q: '2026년과 2027년 최저시급은 얼마인가요?', a: '2026년은 시간급 10,320원(월 209시간 기준 2,156,880원)입니다. 2027년 1월 1일부터는 380원 오른 10,700원(월 2,236,300원)이 적용됩니다.' },
         { q: '왜 209시간인가요?', a: '주 40시간 근무 기준 월 소정근로 174시간 + 주휴 35시간 = 209시간이 기본입니다.' },
         { q: '알바 시급도 적용되나요?', a: '네, 모든 근로자(아르바이트 포함)에게 최저임금이 적용됩니다.' }
     ];
@@ -44,7 +46,7 @@ const MinimumWageCalculator = () => {
             <SEO
                 title={t('tools.minimum-wage.title')}
                 description={t('tools.minimum-wage.description')}
-                keywords={isEn ? "minimum wage korea 2025, hourly wage calculator, weekly holiday pay korea, 10030 krw, labor law korea" : "최저임금계산기, 최저시급2025, 2025최저임금, 시급계산기, 주휴수당계산"}
+                keywords={isEn ? "minimum wage korea 2026, hourly wage calculator, weekly holiday pay korea, 10320 krw, labor law korea" : "최저임금계산기, 최저시급2026, 2027최저임금, 시급계산기, 주휴수당계산"}
                 faqs={faqs}
             />
 
@@ -54,7 +56,7 @@ const MinimumWageCalculator = () => {
                 </div>
                 <h1 className="text-3xl font-bold">{isEn ? 'Minimum Wage Calculator' : '최저임금 계산기'}</h1>
                 <p className="text-muted-foreground">
-                    {isEn ? 'Check 2025 Minimum Wage (10,030 KRW) Compliance.' : '2025년 최저시급 10,030원 — 내 시급이 기준에 맞는지 확인하세요.'}
+                    {isEn ? 'Check your pay against the 2026 (10,320 KRW) and 2027 (10,700 KRW) minimum wage.' : '2026년 최저시급 10,320원, 2027년 10,700원 — 내 시급이 기준에 맞는지 확인하세요.'}
                 </p>
             </header>
 
@@ -68,6 +70,8 @@ const MinimumWageCalculator = () => {
                                 onChange={(e) => setYear(e.target.value)}
                                 className="w-full bg-background border border-border rounded-lg p-3 font-bold focus:ring-2 focus:ring-primary focus:outline-none transition-all"
                             >
+                                <option value="2027">2027 (10,700 KRW)</option>
+                                <option value="2026">2026 (10,320 KRW)</option>
                                 <option value="2025">2025 (10,030 KRW)</option>
                                 <option value="2024">2024 (9,860 KRW)</option>
                             </select>
@@ -176,24 +180,24 @@ const MinimumWageCalculator = () => {
                 title={isEn ? "Minimum Wage Guide" : "최저임금 계산기 사용 가이드"}
                 intro={isEn ? "Verify your hourly rate compliance and see your monthly converted income instantly." : "내 시급이 최저임금 기준을 충족하는지 바로 확인해보세요."}
                 steps={isEn ? [
-                    "Select the 'Policy Year' (2025: 10,030 KRW).",
+                    "Select the 'Policy Year' (2026: 10,320 KRW, 2027: 10,700 KRW).",
                     "Enter your 'Monthly Work Hours' (Includes weekly holiday).",
                     "Input your current 'Hourly Rate'.",
                     "Click check to see if you meet the legal standards."
                 ] : [
-                    "기준 연도를 선택하세요. (2025년: 10,030원)",
+                    "기준 연도를 선택하세요. (2026년: 10,320원, 2027년: 10,700원)",
                     "월 근로시간을 입력합니다. (주휴 포함 209시간 권장)",
                     "나의 시급을 입력합니다.",
                     "결과 창에서 준수 여부와 월급 환산을 확인합니다."
                 ]}
                 tips={isEn ? [
-                    "Full-time (40h/week) minimum monthly pay: 2,096,270 KRW (2025).",
+                    "Full-time (40h/week) minimum monthly pay: 2,156,880 KRW (2026), 2,236,300 KRW (2027).",
                     "Weekly holiday pay occurs if you work 15+ hours per week.",
                     "Probation periods (up to 3 months) may allow 90% of minimum wage."
                 ] : [
-                    "2025년 월 환산액: 10,030원 × 209시간 = 2,096,270원",
+                    "2026년 월 환산액: 10,320원 × 209시간 = 2,156,880원",
                     "주 15시간 이상 근무 시 주휴수당이 별도로 발생합니다.",
-                    "식대는 최저임금 산입 범위에서 제외되니 순수 시급을 확인하세요."
+                    "2024년부터는 매달 정기적으로 현금 지급되는 식대·교통비도 최저임금 계산에 포함됩니다."
                 ]}
                 faqs={faqs}
             />

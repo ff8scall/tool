@@ -163,7 +163,7 @@ const StringConverter = () => {
                                 </button>
                             </div>
                             <div className="p-4 bg-background/50 rounded-xl text-lg break-all min-h-[4rem] flex items-center font-medium leading-relaxed lining-nums">
-                                {result || <span className="text-muted-foreground/30 text-xs italic font-normal">{isEn ? 'Waiting for input...' : '입력 시 결과가 표시됩니다.'}</span>}
+                                {result || <span className="text-muted-foreground text-xs italic font-normal">{isEn ? 'Waiting for input...' : '입력 시 결과가 표시됩니다.'}</span>}
                             </div>
                         </div>
                     );

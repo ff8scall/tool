@@ -342,7 +342,7 @@ const MultiplicationQuiz = () => {
                             </div>
 
                             <div className="text-8xl font-black text-emerald-600 italic tracking-tighter drop-shadow-lg p-8 bg-muted/30 rounded-[3rem] w-full border-4 border-border/50">
-                                {score} <span className="text-3xl text-muted font-bold tracking-normal italic">/ {questions.length}</span>
+                                {score} <span className="text-3xl text-muted-foreground font-bold tracking-normal italic">/ {questions.length}</span>
                             </div>
 
                             <button

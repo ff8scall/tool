@@ -28,7 +28,7 @@ const PomodoroTimer = () => {
     const [showHistory, setShowHistory] = useState(false);
 
     const timerRef = useRef(null);
-    const audioRef = useRef(new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3')); // Simple bell sound
+    const audioRef = useRef(typeof Audio === 'undefined' ? null : new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3')); // Simple bell sound
 
     // --- Effects ---
 

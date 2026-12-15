@@ -118,15 +118,15 @@ const BubbleWrap = () => {
                 </div>
             </div>
 
-            <div className="max-w-xl mx-auto bg-slate-200 dark:bg-slate-800/80 p-8 md:p-12 rounded-[3rem] shadow-2xl border-4 border-slate-300 dark:border-slate-700 mb-12 relative overflow-hidden">
+            <div className="max-w-xl mx-auto bg-slate-200 dark:bg-slate-800/80 p-4 sm:p-8 md:p-12 rounded-3xl sm:rounded-[3rem] shadow-2xl border-4 border-slate-300 dark:border-slate-700 mb-12 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent pointer-events-none opacity-20" />
-                <div className="grid grid-cols-6 sm:grid-cols-8 gap-4 md:gap-6 justify-items-center relative z-10">
+                <div className="grid grid-cols-6 sm:grid-cols-8 gap-x-2 gap-y-4 sm:gap-4 md:gap-6 justify-items-center relative z-10">
                     {bubbles.map((popped, index) => (
                         <button
                             key={index}
                             onClick={() => handlePop(index)}
                             className={`
-                                relative w-12 h-12 md:w-14 md:h-14 rounded-full transition-all duration-150 outline-none
+                                relative w-full max-w-12 md:max-w-14 aspect-square rounded-full transition-all duration-150 outline-none
                                 ${popped
                                     ? 'bg-slate-300 dark:bg-slate-700 scale-90 shadow-inner translate-y-1'
                                     : 'bg-gradient-to-tr from-blue-400 via-blue-500 to-indigo-500 shadow-[0_8px_0_rgb(37,99,235)] hover:shadow-[0_4px_0_rgb(37,99,235)] hover:translate-y-1 active:shadow-none active:translate-y-2 cursor-pointer'

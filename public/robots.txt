@@ -1,20 +1,4 @@
-# robots.txt for Tool Hive
 User-agent: *
 Allow: /
 
-# Sitemap locations
-Allow: /6687659b44b1f1d304f1068df35daec0.txt
 Sitemap: https://tool.lego-sia.com/sitemap.xml
-
-# Allow all major search engine bots
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Yeti
-Allow: /
-
-User-agent: Slurp
-Allow: /
