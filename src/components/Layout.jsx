@@ -210,6 +210,13 @@ const Layout = ({ children }) => {
                             <Link to={getLocalizedPath('/privacy')} className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.privacy')}</Link>
                             <a href="/sitemap.xml" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">{t('common.sitemap')}</a>
                         </div>
+                        {lang !== 'en' && (
+                            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+                                <a href="https://math.lego-sia.com/" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">초등 수학 학습지 (매쓰 펫토리)</a>
+                                <a href="https://math.lego-sia.com/grade/6/block-builder" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">쌓기나무 시뮬레이터</a>
+                                <a href="https://lego-sia.com/" className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline">lego-sia.com</a>
+                            </div>
+                        )}
                         <div className="space-y-1">
                             <p className="text-sm font-bold text-foreground opacity-80">{t('home.footerTitle')}</p>
                             <p className="text-xs text-muted-foreground italic">{t('common.footerDescription')}</p>

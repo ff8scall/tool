@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Minus, Calculator, Trophy, RefreshCw, ChevronLeft, Delete, X, Check } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolGuide from '../components/ToolGuide';
+import ArithmeticQuizLinks from '../components/ArithmeticQuizLinks';
 import { useLanguage } from '../context/LanguageContext';
 
 const SubtractionQuiz = () => {
@@ -374,6 +375,8 @@ const SubtractionQuiz = () => {
                     </div>
                 )}
             </div>
+
+            <ArithmeticQuizLinks />
 
             <div className="mt-24">
                 <ToolGuide
